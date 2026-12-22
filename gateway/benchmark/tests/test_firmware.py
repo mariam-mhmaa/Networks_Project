@@ -16,6 +16,7 @@ class FirmwareTests(unittest.TestCase):
     def test_native_responder(self):
         compiler = os.environ.get("CC", "gcc" if os.name == "nt" else "cc")
         sources = [FIRMWARE / "responder.c", FIRMWARE / "serial_frames.c", FIRMWARE / "tcp_frames.c",
+                   FIRMWARE / "modbus_registers.c",
                    BENCHMARK / "atr.c", PROTOCOL / "protocol.c",
                    ROOT / "stations/benchmark/tests/responder_host.c"]
         with tempfile.TemporaryDirectory(prefix="benchmark-responder-") as build:

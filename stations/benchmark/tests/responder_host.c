@@ -2,6 +2,7 @@
 #include "protocol.h"
 #include "serial_frames.h"
 #include "tcp_frames.h"
+#include "modbus_registers.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -66,6 +67,37 @@ static int check_tcp(const uint8_t *request, size_t length)
     return 0;
 }
 
+static int check_modbus(const uint8_t *record, size_t length)
+{
+    benchmark_modbus state = {0};
+    benchmark_counts counts = {0};
+    uint8_t stage[146] = {16, 0, 0, 0, 70, 140, 0, (uint8_t)length};
+    uint8_t commit[] = {16, 0, 80, 0, 2, 4, 0, 0, 0, 1};
+    uint8_t read[] = {3, 0, 96, 0, 75};
+    uint8_t reply[152];
+    memcpy(stage + 8, record, length);
+    CHECK(benchmark_modbus_pdu(&state, &counts, stage, sizeof(stage), reply) == 5);
+    CHECK(benchmark_modbus_pdu(&state, &counts, read, sizeof(read), reply) == sizeof(reply));
+    CHECK(reply[3] == 0);
+    CHECK(benchmark_modbus_pdu(&state, &counts, stage, sizeof(stage) - 1, reply) == 2);
+    CHECK(benchmark_modbus_pdu(&state, &counts, commit, sizeof(commit), reply) == 2);
+    CHECK(benchmark_modbus_pdu(&state, &counts, stage, sizeof(stage), reply) == 5);
+    CHECK(benchmark_modbus_pdu(&state, &counts, commit, sizeof(commit), reply) == 5);
+    CHECK(benchmark_modbus_pdu(&state, &counts, read, sizeof(read), reply) == sizeof(reply));
+    CHECK(reply[3] == 2 && reply[7] == 1 && memcmp(reply + 14, record, length) == 0);
+    stage[16] ^= 1;
+    CHECK(benchmark_modbus_pdu(&state, &counts, stage, sizeof(stage), reply) == 5);
+    CHECK(benchmark_modbus_pdu(&state, &counts, commit, sizeof(commit), reply) == 2);
+    CHECK(benchmark_modbus_pdu(&state, &counts, read, sizeof(read), reply) == sizeof(reply));
+    CHECK(reply[3] == 2 && reply[7] == 1 && memcmp(reply + 14, record, length) == 0);
+    CHECK(benchmark_modbus_pdu(&state, &counts, stage, sizeof(stage), reply) == 5);
+    commit[9] = 2;
+    CHECK(benchmark_modbus_pdu(&state, &counts, commit, sizeof(commit), reply) == 5);
+    CHECK(benchmark_modbus_pdu(&state, &counts, read, sizeof(read), reply) == sizeof(reply));
+    CHECK(reply[3] == 3 && reply[7] == 2 && counts.invalid_records == 1);
+    return 0;
+}
+
 int main(void)
 {
     uint8_t request[BENCHMARK_ATR_MAX_RECORD];
@@ -76,6 +108,7 @@ int main(void)
     CHECK(length == sizeof(request));
     CHECK(check_serial(request, length) == 0);
     CHECK(check_tcp(request, length) == 0);
+    CHECK(check_modbus(request, length) == 0);
     CHECK(benchmark_respond(&counts, request, length, collect, &out));
     CHECK(out.calls == 1 && out.length == length && memcmp(out.bytes, request, length) == 0);
 

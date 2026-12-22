@@ -8,6 +8,7 @@ void benchmark_start_network(void);
 void benchmark_tcp_task(void *context);
 void benchmark_udp_task(void *context);
 void benchmark_mqtt_task(void *context);
+void benchmark_modbus_task(void *context);
 bool benchmark_network_ready(void);
 unsigned benchmark_network_generation(void);
 int benchmark_bound_socket(int type, uint16_t port);

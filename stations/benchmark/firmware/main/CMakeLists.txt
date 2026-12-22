@@ -8,6 +8,9 @@ endif()
 if(CONFIG_BENCHMARK_MQTT)
     list(APPEND NETWORK_SOURCES "mqtt_service.c")
 endif()
+if(CONFIG_BENCHMARK_MODBUS)
+    list(APPEND NETWORK_SOURCES "modbus_registers.c" "modbus_service.c")
+endif()
 
 idf_component_register(
     SRCS "main.c" "responder.c" "serial_frames.c" "serial_service.c"

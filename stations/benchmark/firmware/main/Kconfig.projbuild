@@ -9,6 +9,15 @@ menu "Benchmark A"
         default n
 
     if BENCHMARK_WIFI
+        config BENCHMARK_MODBUS
+            bool "Enable Modbus TCP benchmark responder"
+            default n
+        config BENCHMARK_MODBUS_PORT
+            int "Modbus TCP benchmark port"
+            depends on BENCHMARK_MODBUS
+            range 1 65535
+            default 1502
+
         config BENCHMARK_MQTT
             bool "Enable MQTT benchmark responder"
             default n
