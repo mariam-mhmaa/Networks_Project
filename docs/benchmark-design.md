@@ -9,9 +9,9 @@ python -B -m gateway.benchmark --software --profile udp --condition controlled-f
 python -B -m unittest discover -s gateway/benchmark/tests -p "test_*.py"
 ```
 
-The profile label selects a matrix condition. In software mode, the mock controlled script omits one reply, corrupts one after CRC, duplicates one, and reports a simulated interruption and reconnection per eight sequences. Real-clock mock results can vary with system load. The tests use virtual time for repeatable timing assertions. Native ATR conformance needs a host C compiler. Set `CC` to choose a compiler if the default `gcc` on Windows or `cc` elsewhere is unavailable. Use `CC=cl` from a configured Visual Studio developer shell for MSVC. The [Batch 3 guide](benchmark-transports.md) covers physical pilots and adapter timing boundaries.
+The profile label selects a matrix condition. Software mode uses the same sequence-indexed fault mechanism as physical mode with a scripted echo transport. Real-clock mock results can vary with system load. The tests use virtual time for repeatable timing assertions. Native ATR conformance needs a host C compiler. Set `CC` to choose a compiler if the default `gcc` on Windows or `cc` elsewhere is unavailable. Use `CC=cl` from a configured Visual Studio developer shell for MSVC. See the [complete workflow](benchmark-workflow.md) for physical pilots, campaigns, and analysis.
 
-`config.test_matrix()` enumerates 216 runs across six protocol profiles, three sizes, two rates, three repetitions and two conditions. Each matrix run has 500 messages and a unique nonzero test ID. Short runs require explicit software labelling.
+`config.test_matrix()` and the default campaign selection enumerate 216 runs across six protocol profiles, three sizes, two rates, three repetitions and two conditions. Each matrix run has 500 messages and a unique nonzero test ID. Short runs require an explicit software or physical-pilot label.
 
 ## Data flow and adapter contract
 
