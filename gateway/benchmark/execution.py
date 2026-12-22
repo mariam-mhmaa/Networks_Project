@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import Profile, RunConfig
+from .diagnostics import compare_samples, sample
 from .drivers.modbus import ModbusTransport
 from .drivers.mqtt import MqttTransport
 from .drivers.serial import SerialTransport
@@ -72,9 +73,16 @@ async def execute_run(config: RunConfig, options: TransportOptions, clock: Clock
     else:
         transport = physical_adapter(config.profile, options, clock)
         adapter = config.profile.value
+    before = None
+    if not config.software and options.diagnostic_host:
+        before = await sample(options.diagnostic_host, options.diagnostic_port)
     result = await run_benchmark(config, transport, clock, fault_plan=fault_plan, stabilization_s=stabilization_s)
     settings = {} if config.software else transport.settings()
     settings["stabilization_s"] = stabilization_s
+    if before is not None:
+        after = await sample(options.diagnostic_host, options.diagnostic_port)
+        settings["diagnostics"] = {"host": options.diagnostic_host, "port": options.diagnostic_port,
+                                   **compare_samples(before, after)}
     export_run(result, output, adapter=adapter, settings=settings)
     return result
 

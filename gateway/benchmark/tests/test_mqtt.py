@@ -7,6 +7,12 @@ from gateway.benchmark.transport import LoopClock, ReceivedFrame, RejectedFrame
 
 
 class MqttTests(unittest.IsolatedAsyncioTestCase):
+    async def test_mid_packet_timeout_is_a_framing_error(self):
+        wire = asyncio.StreamReader()
+        wire.feed_data(b"\x30\x10")
+        with self.assertRaisesRegex(OSError, "mid-packet"):
+            await read_packet(wire, 0.01)
+
     async def test_qos_and_session_correlation(self):
         for qos in (0, 1):
             with self.subTest(qos=qos):

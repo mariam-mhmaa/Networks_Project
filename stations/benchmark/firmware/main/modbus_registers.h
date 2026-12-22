@@ -14,6 +14,7 @@ typedef struct {
     uint8_t request[BENCHMARK_ATR_MAX_RECORD];
     size_t length;
     bool staged;
+    bool response_pending;
     uint32_t token;
     uint8_t response[2 * MODBUS_RESPONSE_WORDS];
 } benchmark_modbus;

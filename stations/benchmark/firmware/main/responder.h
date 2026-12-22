@@ -3,12 +3,25 @@
 
 #include "atr.h"
 
+#ifdef ESP_PLATFORM
+#include <stdatomic.h>
+typedef _Atomic uint32_t benchmark_counter;
+#else
+typedef uint32_t benchmark_counter;
+#endif
+
 typedef struct {
-    uint32_t valid_records;
-    uint32_t invalid_records;
-    uint32_t framing_errors;
-    uint32_t tx_errors;
+    benchmark_counter valid_records;
+    benchmark_counter invalid_records;
+    benchmark_counter framing_errors;
+    benchmark_counter tx_errors;
 } benchmark_counts;
+
+const benchmark_counts *benchmark_serial_counts(void);
+const benchmark_counts *benchmark_tcp_counts(void);
+const benchmark_counts *benchmark_udp_counts(void);
+const benchmark_counts *benchmark_mqtt_counts(void);
+const benchmark_counts *benchmark_modbus_counts(void);
 
 typedef bool (*benchmark_emit_fn)(const uint8_t *bytes, size_t length, void *context);
 

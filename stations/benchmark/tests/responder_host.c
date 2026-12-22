@@ -83,6 +83,10 @@ static int check_modbus(const uint8_t *record, size_t length)
     CHECK(benchmark_modbus_pdu(&state, &counts, commit, sizeof(commit), reply) == 2);
     CHECK(benchmark_modbus_pdu(&state, &counts, stage, sizeof(stage), reply) == 5);
     CHECK(benchmark_modbus_pdu(&state, &counts, commit, sizeof(commit), reply) == 5);
+    commit[9] = 2;
+    CHECK(benchmark_modbus_pdu(&state, &counts, stage, sizeof(stage), reply) == 5);
+    CHECK(benchmark_modbus_pdu(&state, &counts, commit, sizeof(commit), reply) == 2);
+    commit[9] = 1;
     CHECK(benchmark_modbus_pdu(&state, &counts, read, sizeof(read), reply) == sizeof(reply));
     CHECK(reply[3] == 2 && reply[7] == 1 && memcmp(reply + 14, record, length) == 0);
     stage[16] ^= 1;

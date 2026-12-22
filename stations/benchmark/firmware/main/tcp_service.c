@@ -12,6 +12,11 @@
 
 static benchmark_counts tcp_counts;
 
+const benchmark_counts *benchmark_tcp_counts(void)
+{
+    return &tcp_counts;
+}
+
 static bool send_tcp(const uint8_t *bytes, size_t size, void *context)
 {
     int fd = *(int *)context;

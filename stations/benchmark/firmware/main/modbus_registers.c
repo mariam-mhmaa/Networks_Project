@@ -30,12 +30,13 @@ static bool commit(benchmark_modbus *state, benchmark_counts *counts, uint32_t t
 {
     bool staged = state->staged;
     state->staged = false;
-    if (!staged || token <= state->token) return false;
+    if (!staged || state->response_pending || token <= state->token) return false;
     state->token = token;
     memset(state->response, 0, sizeof(state->response));
     state->response[1] = 3;
     put32(state->response + 2, token);
     memcpy(state->response + 8, state->request + 2, 4);
+    state->response_pending = true;
     return benchmark_respond(counts, state->request, state->length, save_echo, state->response);
 }
 
@@ -51,6 +52,7 @@ size_t benchmark_modbus_pdu(benchmark_modbus *state, benchmark_counts *counts,
         if (address == MODBUS_RESPONSE && words == MODBUS_RESPONSE_WORDS) {
             reply[1] = sizeof(state->response);
             memcpy(reply + 2, state->response, sizeof(state->response));
+            state->response_pending = false;
             return 2 + sizeof(state->response);
         }
         if (address == MODBUS_COUNTERS && words == 8) {

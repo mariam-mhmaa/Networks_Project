@@ -5,6 +5,7 @@
 
 #include "esp_event.h"
 #include "esp_netif.h"
+#include "esp_random.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
@@ -16,6 +17,12 @@
 #define NETWORK_READY BIT0
 static EventGroupHandle_t network_events;
 static atomic_uint generation;
+static uint32_t boot_id;
+
+uint32_t benchmark_boot_identity(void)
+{
+    return boot_id;
+}
 
 static void wifi_event(void *context, esp_event_base_t base, int32_t id, void *event)
 {
@@ -81,6 +88,7 @@ void benchmark_start_network(void)
         },
     };
     if (!wifi.sta.ssid[0] || sizeof(CONFIG_BENCHMARK_WIFI_PASSWORD) < 9) return;
+    boot_id = esp_random();
 
     network_events = xEventGroupCreate();
     ESP_ERROR_CHECK(network_events ? ESP_OK : ESP_ERR_NO_MEM);
@@ -97,16 +105,24 @@ void benchmark_start_network(void)
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi));
     ESP_ERROR_CHECK(esp_wifi_start());
+#ifdef CONFIG_BENCHMARK_TCP
     ESP_ERROR_CHECK(xTaskCreate(benchmark_tcp_task, "benchmark_tcp", 4096, NULL, 5, NULL) == pdPASS
                     ? ESP_OK : ESP_ERR_NO_MEM);
+#endif
+#ifdef CONFIG_BENCHMARK_UDP
     ESP_ERROR_CHECK(xTaskCreate(benchmark_udp_task, "benchmark_udp", 4096, NULL, 5, NULL) == pdPASS
                     ? ESP_OK : ESP_ERR_NO_MEM);
+#endif
 #ifdef CONFIG_BENCHMARK_MQTT
     ESP_ERROR_CHECK(xTaskCreate(benchmark_mqtt_task, "benchmark_mqtt", 6144, NULL, 5, NULL) == pdPASS
                     ? ESP_OK : ESP_ERR_NO_MEM);
 #endif
 #ifdef CONFIG_BENCHMARK_MODBUS
     ESP_ERROR_CHECK(xTaskCreate(benchmark_modbus_task, "benchmark_modbus", 4096, NULL, 5, NULL) == pdPASS
+                    ? ESP_OK : ESP_ERR_NO_MEM);
+#endif
+#ifdef CONFIG_BENCHMARK_DIAGNOSTICS
+    ESP_ERROR_CHECK(xTaskCreate(benchmark_diagnostics_task, "benchmark_diag", 3072, NULL, 4, NULL) == pdPASS
                     ? ESP_OK : ESP_ERR_NO_MEM);
 #endif
 }

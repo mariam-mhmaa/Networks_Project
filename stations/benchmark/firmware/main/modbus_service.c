@@ -10,6 +10,11 @@
 
 static benchmark_counts counts;
 
+const benchmark_counts *benchmark_modbus_counts(void)
+{
+    return &counts;
+}
+
 static bool transfer(int fd, uint8_t *bytes, size_t length, bool sending)
 {
     while (length) {

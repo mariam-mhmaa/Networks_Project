@@ -27,16 +27,19 @@ def packet(header: int, body: bytes = b"") -> bytes:
 
 async def read_packet(reader: asyncio.StreamReader, timeout: float) -> tuple[int, bytes]:
     header = (await reader.readexactly(1))[0]
-    async with asyncio.timeout(timeout):
-        size = (await reader.readexactly(1))[0]
-        if size & 128:
-            high = (await reader.readexactly(1))[0]
-            if not 1 <= high <= LIMIT // 128:
-                raise OSError("invalid MQTT remaining length")
-            size = size % 128 + 128 * high
-        if size > LIMIT:
-            raise OSError("MQTT packet exceeds benchmark limit")
-        return header, await reader.readexactly(size)
+    try:
+        async with asyncio.timeout(timeout):
+            size = (await reader.readexactly(1))[0]
+            if size & 128:
+                high = (await reader.readexactly(1))[0]
+                if not 1 <= high <= LIMIT // 128:
+                    raise OSError("invalid MQTT remaining length")
+                size = size % 128 + 128 * high
+            if size > LIMIT:
+                raise OSError("MQTT packet exceeds benchmark limit")
+            return header, await reader.readexactly(size)
+    except TimeoutError as exc:
+        raise OSError("MQTT receive timed out mid-packet") from exc
 
 
 def publication(header: int, body: bytes) -> tuple[bytes, int | None, bytes]:

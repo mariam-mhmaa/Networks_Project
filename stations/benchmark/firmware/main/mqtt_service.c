@@ -29,6 +29,11 @@ typedef struct {
 static benchmark_counts counts;
 static uint32_t boot_id;
 
+const benchmark_counts *benchmark_mqtt_counts(void)
+{
+    return &counts;
+}
+
 static bool exchange_bytes(int fd, uint8_t *bytes, size_t size, bool write)
 {
     while (size) {
@@ -214,7 +219,13 @@ static int open_broker(void)
 void benchmark_mqtt_task(void *context)
 {
     (void)context;
-    boot_id = esp_random();
+    static const char device[] = CONFIG_BENCHMARK_MQTT_DEVICE;
+    if (sizeof(device) < 2 || sizeof(device) > 25 ||
+        strspn(device, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != sizeof(device) - 1) {
+        vTaskDelete(NULL);
+        return;
+    }
+    boot_id = benchmark_boot_identity();
     for (;;) {
         if (benchmark_network_ready()) {
             unsigned generation = benchmark_network_generation();

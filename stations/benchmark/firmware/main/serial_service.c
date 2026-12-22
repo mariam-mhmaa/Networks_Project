@@ -8,6 +8,11 @@
 
 static benchmark_serial_frames serial_frames;
 
+const benchmark_counts *benchmark_serial_counts(void)
+{
+    return &serial_frames.counts;
+}
+
 static bool send_uart(const uint8_t *bytes, size_t size, void *context)
 {
     (void)context;

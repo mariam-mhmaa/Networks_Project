@@ -1,6 +1,11 @@
 menu "Benchmark A"
+    config BENCHMARK_SERIAL
+        bool "Enable USB serial benchmark responder"
+        default y
+
     config BENCHMARK_UART_BAUD
         int "UART0 benchmark baud rate"
+        depends on BENCHMARK_SERIAL
         range 1200 1000000
         default 115200
 
@@ -9,6 +14,21 @@ menu "Benchmark A"
         default n
 
     if BENCHMARK_WIFI
+        config BENCHMARK_TCP
+            bool "Enable custom TCP benchmark responder"
+            default y
+        config BENCHMARK_UDP
+            bool "Enable UDP benchmark responder"
+            default y
+        config BENCHMARK_DIAGNOSTICS
+            bool "Enable read-only UDP diagnostics"
+            default y
+        config BENCHMARK_DIAGNOSTIC_PORT
+            int "UDP diagnostic port"
+            depends on BENCHMARK_DIAGNOSTICS
+            default 5103
+            range 1024 65535
+
         config BENCHMARK_MODBUS
             bool "Enable Modbus TCP benchmark responder"
             default n
@@ -51,16 +71,19 @@ menu "Benchmark A"
 
         config BENCHMARK_TCP_PORT
             int "TCP benchmark port"
+            depends on BENCHMARK_TCP
             range 1024 65535
             default 5101
 
         config BENCHMARK_TCP_IO_MS
             int "TCP partial frame and send timeout (milliseconds)"
+            depends on BENCHMARK_TCP
             range 50 10000
             default 1000
 
         config BENCHMARK_UDP_PORT
             int "UDP benchmark port"
+            depends on BENCHMARK_UDP
             range 1024 65535
             default 5102
     endif

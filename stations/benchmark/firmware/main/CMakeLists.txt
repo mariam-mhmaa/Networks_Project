@@ -3,7 +3,19 @@ set(BENCHMARK "${ROOT}/shared/benchmark")
 set(PROTOCOL "${ROOT}/stations/production/firmware/main")
 
 if(CONFIG_BENCHMARK_WIFI)
-    set(NETWORK_SOURCES "network.c" "tcp_frames.c" "tcp_service.c" "udp_service.c")
+    set(NETWORK_SOURCES "network.c")
+endif()
+if(CONFIG_BENCHMARK_SERIAL)
+    set(SERIAL_SOURCES "serial_frames.c" "serial_service.c")
+endif()
+if(CONFIG_BENCHMARK_TCP)
+    list(APPEND NETWORK_SOURCES "tcp_frames.c" "tcp_service.c")
+endif()
+if(CONFIG_BENCHMARK_UDP)
+    list(APPEND NETWORK_SOURCES "udp_service.c")
+endif()
+if(CONFIG_BENCHMARK_DIAGNOSTICS)
+    list(APPEND NETWORK_SOURCES "diagnostics_service.c")
 endif()
 if(CONFIG_BENCHMARK_MQTT)
     list(APPEND NETWORK_SOURCES "mqtt_service.c")
@@ -13,7 +25,7 @@ if(CONFIG_BENCHMARK_MODBUS)
 endif()
 
 idf_component_register(
-    SRCS "main.c" "responder.c" "serial_frames.c" "serial_service.c"
+    SRCS "main.c" "responder.c" ${SERIAL_SOURCES}
          "${BENCHMARK}/atr.c" "${PROTOCOL}/protocol.c" ${NETWORK_SOURCES}
     INCLUDE_DIRS "." "${BENCHMARK}" "${PROTOCOL}"
     # ESP-IDF resolves component requirements before loading Kconfig.

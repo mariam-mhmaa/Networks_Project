@@ -16,6 +16,11 @@ typedef struct {
 
 static benchmark_counts udp_counts;
 
+const benchmark_counts *benchmark_udp_counts(void)
+{
+    return &udp_counts;
+}
+
 static bool send_udp(const uint8_t *bytes, size_t size, void *context)
 {
     udp_output *output = context;
