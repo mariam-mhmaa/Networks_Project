@@ -2,6 +2,7 @@
 
 import asyncio
 from dataclasses import dataclass
+import math
 
 from .atr import encode_atr
 from .config import RunConfig
@@ -23,7 +24,11 @@ async def _receive(transport: Transport, clock: Clock, tracker: ResponseTracker)
     try:
         while True:
             item = await transport.receive()
-            at = item.at if isinstance(item, (ReceivedFrame, RejectedFrame)) else clock.now()
+            observed = clock.now()
+            at = item.at if isinstance(item, (ReceivedFrame, RejectedFrame)) else observed
+            if not math.isfinite(at) or at > observed:
+                tracker.events.append(Event(observed, "timing_error", detail="invalid receive timestamp"))
+                continue
             if at >= tracker.observation_end:
                 return
             if isinstance(item, LinkNotice):
@@ -59,11 +64,18 @@ async def _send_slots(transport: Transport, clock: Clock, tracker: ResponseTrack
             request.unsent_reason = "outstanding_limit"
         else:
             last_attempt = now
+            request.attempted_at = now
             record = encode_atr(config.test_id, request.seq, config.payload_size)
 
             def on_sent(at: float | None = None) -> None:
                 nonlocal last_attempt
-                request.sent_at = clock.now() if at is None else at
+                observed = clock.now()
+                stamp = observed if at is None else at
+                if request.sent_at is not None or not math.isfinite(stamp) or not now <= stamp <= observed:
+                    tracker.events.append(Event(observed, "timing_error", request.test_id, request.seq,
+                                                detail="invalid or repeated send timestamp"))
+                    return
+                request.sent_at = stamp
                 last_attempt = max(last_attempt, request.sent_at)
 
             try:

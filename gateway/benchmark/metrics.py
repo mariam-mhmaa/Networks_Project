@@ -72,6 +72,7 @@ def summarize(result: RunResult) -> dict[str, int | float | None]:
         "unexpected_sequence": events["unexpected_sequence"],
         "transport_errors": events["transport_error"],
         "transport_rejections": events["transport_rejected"],
+        "timing_errors": events["timing_error"],
         "unique_payload_bytes": delivered_bytes,
         "goodput_bytes_s": delivered_bytes / duration if duration > 0 else None,
         "achieved_rate_mps": (len(sends) - 1) / span if span > 0 else None,

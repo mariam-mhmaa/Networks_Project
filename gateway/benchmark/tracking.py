@@ -16,10 +16,11 @@ class Request:
     deadline_success: bool = False
     unsent_reason: str = ""
     transport_error: str = ""
+    attempted_at: float | None = None
 
     @property
     def rtt_s(self) -> float | None:
-        if self.sent_at is None or self.received_at is None:
+        if self.sent_at is None or self.received_at is None or self.received_at < self.sent_at:
             return None
         return self.received_at - self.sent_at
 
@@ -75,8 +76,12 @@ class ResponseTracker:
             self.events.append(Event(at, "wrong_test_id", test_id, seq, raw))
             return
         request = self.requests.get((test_id, seq))
-        if request is None or request.sent_at is None or at < request.sent_at:
+        if request is None or (request.sent_at is None and request.attempted_at is None):
             self.events.append(Event(at, "unexpected_sequence", test_id, seq, raw))
+            return
+        if request.sent_at is None or at < request.sent_at:
+            self.events.append(Event(at, "timing_error", test_id, seq, raw,
+                                     detail="receive preceded recorded handoff"))
             return
         if len(payload) != self.config.payload_size:
             self.events.append(Event(at, "corrupted", record_hex=raw, detail="wrong run payload size"))
