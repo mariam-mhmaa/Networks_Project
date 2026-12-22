@@ -11,3 +11,5 @@ Select a controlled condition and an explicit named plan, or use the standard pl
 | Interrupt | Gateway adapter | Cancels the old reader, closes the adapter, waits for the specified duration and reconnects once under the adapter’s timeout. Keeps the original test ID and absolute send schedule. Earlier sequences cannot end recovery. |
 
 `events.csv` records the fault name, injection location, sequence, timestamp and whether it occurred. A target can remain unexecuted when the send slot expires or when no valid response is available to clone. Recovery runs from the completed logical close to the first valid reply for a later sequence after readiness. This operation does not unplug a cable or power-cycle the device. Record any separately observed physical link interruption or reboot as such. An absent recovery sample remains blank.
+
+On Python 3.11, the MQTT receiver keeps read deadlines in the receiver task so a publication arriving during cancellation cannot keep the old reader alive. This allows the runner to close the adapter and perform the planned reconnect.

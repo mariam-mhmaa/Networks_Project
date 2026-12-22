@@ -159,10 +159,13 @@ class MqttTransport:
     async def receive(self) -> ReceivedFrame | RejectedFrame | LinkNotice:
         while True:
             try:
-                header, body = await asyncio.wait_for(self._read(), KEEPALIVE / 2)
+                # Keep reads in this task so cancellation can stop the receiver during reconnect.
+                async with asyncio.timeout(KEEPALIVE / 2):
+                    header, body = await self._read()
             except TimeoutError:
                 await self._write(packet(0xc0))
-                header, body = await asyncio.wait_for(self._read(), self.io_timeout_s)
+                async with asyncio.timeout(self.io_timeout_s):
+                    header, body = await self._read()
             if header == 0xd0 and not body:
                 continue
             if header == 0x40 and len(body) == 2:

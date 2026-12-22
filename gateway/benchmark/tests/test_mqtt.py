@@ -1,5 +1,6 @@
 import asyncio
 import unittest
+from unittest.mock import patch
 
 from gateway.benchmark.atr import encode_atr
 from gateway.benchmark.drivers.mqtt import MqttTransport, field, packet, publication, read_packet
@@ -7,6 +8,23 @@ from gateway.benchmark.transport import LoopClock, ReceivedFrame, RejectedFrame
 
 
 class MqttTests(unittest.IsolatedAsyncioTestCase):
+    async def test_receive_cancellation_wins_when_packet_arrives(self):
+        driver = MqttTransport("127.0.0.1", 1884, LoopClock(), qos=0)
+        reading = asyncio.Event()
+        packet_ready = asyncio.get_running_loop().create_future()
+
+        async def read():
+            reading.set()
+            return await packet_ready
+
+        with patch.object(driver, "_read", read):
+            receiving = asyncio.create_task(driver.receive())
+            await reading.wait()
+            packet_ready.set_result((0x30, field(driver.topic("diagnostic")) + b"ready boot=123"))
+            receiving.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await receiving
+
     async def test_mid_packet_timeout_is_a_framing_error(self):
         wire = asyncio.StreamReader()
         wire.feed_data(b"\x30\x10")
