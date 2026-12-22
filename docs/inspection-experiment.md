@@ -121,15 +121,32 @@ gateway's carrier connection after B acceptance, with a 50 ms pause; it is
 neither Wi-Fi loss nor B reboot. If completion precedes the interruption,
 record no recovery sample and repeat the attempt in a new directory.
 
-For each run, verify CONFIGURE receipt, acceptance and completion with applied
-N/K/duration and version; send invalid N=0 and out-of-range duration in a
-**separate** raw-command check and confirm rejection without work. Repeat a
-CONFIGURE ID to confirm the same result/version, and submit changed content
-under that ID to confirm conflict. Reconfigure with a fresh ID while idle and
-verify later jobs use the new duration while accepted work retains its old
-settings. Keep these command checks separate from timed normal runs. The
-native application fixture exercises these cases in software; repeat them on
-hardware before claiming physical equivalence.
+Run the evaluator's **separate command-check mode** once for each flashed
+carrier before its timed runs. Use a new output directory; it writes
+`inspection.json`, `checks.csv`, `jobs.csv`, and `events.csv` and returns a
+failure status if any check fails:
+
+```powershell
+python -B -m gateway.inspection.evaluate --physical --profile tcp --host <B_IP> --command-checks --inspection-ms 100 --n 3 --k -1 --output inspection-output/tcp-commands-01
+python -B -m gateway.inspection.evaluate --physical --profile mqtt --host <BROKER_IP> --command-checks --inspection-ms 100 --n 3 --k -1 --output inspection-output/mqtt-commands-01
+python -B -m gateway.inspection.evaluate --physical --profile modbus --host <B_IP> --command-checks --inspection-ms 100 --n 3 --k -1 --output inspection-output/modbus-commands-01
+```
+
+The mode checks separate receipt, acceptance and completion of CONFIGURE,
+replay of a valid CONFIGURE ID, rejection of N=0 and both
+out-of-range durations, replay of a rejected ID, conflict for changed content
+under a used ID, and a fresh runtime N/K/duration configuration. It runs one
+job under each valid configuration and checks B's version, applied settings,
+and verdict. The second duration is 200 ms (or 100 ms when the first is
+already 200 ms); N changes to 2 (or 3 when it was already 2), and K changes
+to -1 (or 1 when it was already -1). Inspect
+`checks.csv` for all ten `passed=True` rows and the two completed jobs before
+claiming success. These runs are classified as `command_checks` in analysis
+and excluded from normal/fault latency plots because their durations differ.
+The native application fixture exercises these cases in software; only the
+physical run establishes equivalence on the actual carrier. A configuration
+change while a job is still accepted is covered by native application tests;
+this mode changes settings while B is idle.
 
 After each run, verify every completed result carries the original job ID,
 part ID, batch/run/boot scope, applied settings and B verdict. A duplicate

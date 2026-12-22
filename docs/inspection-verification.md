@@ -12,8 +12,8 @@ Run from the repository root with the pinned Python 3.11 `.venv`:
 
 | Check | Result | Scope |
 |---|---|---|
-| `python -B -m unittest discover -s gateway/inspection/tests -p "test_*.py"` | 8 passed | Gateway fixtures plus native C Modbus mailbox contract. |
-| `python -B -m unittest discover -s stations/inspection/tests -p "test_*.py"` | 53 passed | Scripted controller, native C B application and native TCP loopback transport. |
+| `python -B -m unittest discover -s gateway/inspection/tests -p "test_*.py"` | 9 passed | Gateway fixtures, native C Modbus mailbox contract, and mixed analysis export. |
+| `python -B -m unittest discover -s stations/inspection/tests -p "test_*.py"` | 54 passed | Scripted controller, native C B application and native TCP loopback transport. |
 | `test_mqtt_integration.py`, `test_mode.py`, `test_history.py`, `test_evidence.py` under `gateway/operator/tests` | 15 passed | Related operator/broker fixtures and integration state checks. |
 
 The broader operator suite's `test_operator.py` imports A's native integrated
@@ -58,6 +58,11 @@ fixture is not evidence of real Mosquitto authorization or ESP32 timing.
 The native Modbus mailbox fixture passed incomplete-stage, stale-token and
 unread-response checks. A deliberately stalled ESP32 Modbus event loop and its
 three-second connection timeout have **not** been exercised on hardware.
+The evaluator now has a separate `--command-checks` run that records ten
+configuration checks and two B jobs. The new path passed against native B C
+code over loopback TCP; MQTT and Modbus hardware runs remain unverified.
+Normal and command-check reports can be analyzed together without mixing
+their latency samples.
 Real broker interoperability, PCAPNG overhead, runtime heap/task stack margin,
 logical and Wi-Fi fault recovery, and complete production-system validation
 are pending. No carrier recommendation is made from these software results.

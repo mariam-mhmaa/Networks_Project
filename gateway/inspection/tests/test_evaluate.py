@@ -1,4 +1,5 @@
 import asyncio
+import csv
 from types import SimpleNamespace
 import unittest
 import tempfile
@@ -6,7 +7,7 @@ from pathlib import Path
 
 from gateway.inspection.client import Settings
 from gateway.inspection.controller import Evidence, Outcome
-from gateway.inspection.evaluate import measure, summarize, export_analysis
+from gateway.inspection.evaluate import measure, summarize, export, export_analysis
 from gateway.inspection.wire import Ids
 
 
@@ -53,6 +54,29 @@ class SummaryTests(unittest.TestCase):
             self.assertIn("pilot-1,tcp,normal,2,1,1,1,1", (output / "comparison.csv").read_text())
             self.assertTrue((output / "latency.png").is_file())
             self.assertTrue((output / "completion.png").is_file())
+
+    def test_command_checks_export_and_mixed_analysis(self):
+        base = {"profile": "tcp", "requested_jobs": 2,
+                "fault_targets": {"duplicate_part": None, "reconnect_part": None},
+                "closure": {"state": "COMPLETED"},
+                "jobs": [{"part": 1, "job_id": "one", "outcome": "COMPLETED",
+                          "request_to_outcome_ns": 10_000_000, "result": {}, "evidence": {}}],
+                "events": []}
+        commands = {**base, "mode": "command_checks",
+                    "checks": [{"name": "configuration", "passed": True,
+                                "observed": {"version": 1}}]}
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            export(root / "commands", "tcp", commands)
+            with (root / "commands" / "checks.csv").open(newline="", encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual(rows[0]["name"], "configuration")
+            self.assertEqual(rows[0]["passed"], "True")
+            export_analysis([Path("normal"), Path("commands")], [base, commands], root / "analysis")
+            with (root / "analysis" / "comparison.csv").open(newline="", encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual([row["condition"] for row in rows], ["normal", "command_checks"])
+            self.assertEqual(rows[1]["command_checks_total"], "1")
 
 
 class RecoveryTests(unittest.IsolatedAsyncioTestCase):
