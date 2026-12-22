@@ -1,6 +1,7 @@
 import asyncio
 import struct
 import unittest
+from unittest.mock import patch
 
 from gateway.benchmark.atr import encode_atr
 from gateway.benchmark.drivers.modbus import ModbusTransport, decode_snapshot, staging
@@ -12,6 +13,35 @@ def snapshot(record, token, seq):
 
 
 class ModbusTests(unittest.IsolatedAsyncioTestCase):
+    async def test_waiting_receiver_can_drain_result_before_next_send(self):
+        transport = ModbusTransport("127.0.0.1", 1502, LoopClock())
+        records = [encode_atr(1, seq, 16) for seq in range(2)]
+        delivered = []
+
+        async def receive():
+            for _ in records:
+                delivered.append((await transport.receive()).record)
+
+        async def write(address, values, on_sent=None):
+            if on_sent is not None:
+                on_sent(transport.clock.now())
+
+        async def read(address, count):
+            seq = transport._token - 1
+            return snapshot(records[seq], transport._token, seq)
+
+        receiver = asyncio.create_task(receive())
+        try:
+            await asyncio.sleep(0)
+            with patch.object(transport, "_write", write), patch.object(transport, "_read", read):
+                for record in records:
+                    await transport.send(record, lambda timestamp: None)
+            await asyncio.wait_for(receiver, 1)
+            self.assertEqual(delivered, records)
+        finally:
+            receiver.cancel()
+            await asyncio.gather(receiver, return_exceptions=True)
+
     def test_register_encoding_and_stale_snapshot(self):
         record = encode_atr(2, 256, 128)
         self.assertEqual(staging(record), b"\0\x8a" + record)

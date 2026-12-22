@@ -26,4 +26,6 @@ Default TCP port 1502, unit ID 1, zero-based register offsets. Each register con
 
 Status 0 is empty, 1 is reserved for processing, 2 is a validated completed echo, and 3 is rejection. The current responder validates during commit and publishes the final snapshot before returning from commit processing. One connection owns one staging and response snapshot. A subsequent commit cannot overwrite a snapshot until the peer reads the complete response block. One gateway transaction is in flight and polls FC 03 until it reads the matching token and sequence. RTT starts when the staging request is handed to the socket and includes both write responses, validation and subsequent reads. Successful writes never satisfy delivery. Serial transactions may miss requested send slots, especially at 50 messages/s.
 
+After reading the final snapshot, the gateway gives its waiting receiver a turn before it checks the next send slot. The receiver uses the timestamp taken when the snapshot was decoded.
+
 Protocol references. [MQTT 3.1.1](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html) and [Modbus Application Protocol](https://www.modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf).

@@ -133,6 +133,8 @@ class ModbusTransport:
                     else:
                         item = ReceivedFrame(response, self.clock.now())
                     self._results.put_nowait(item)
+                # Let the waiting receiver take this result before a due send slot can run.
+                await asyncio.sleep(0)
             except (OSError, asyncio.CancelledError):
                 await self.close()
                 raise
