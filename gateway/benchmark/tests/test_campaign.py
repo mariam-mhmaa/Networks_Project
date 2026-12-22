@@ -16,7 +16,9 @@ SMALL = {"profiles": ["udp"], "payload_sizes": [16], "rates": [50], "repetitions
 
 class CampaignTests(unittest.IsolatedAsyncioTestCase):
     def test_matrix_and_independent_scenarios(self):
-        self.assertEqual(len(make_campaign({}).cells), 216)
+        matrix = make_campaign({}).cells
+        self.assertEqual(len(matrix), 216)
+        self.assertEqual(len({cell.config.test_id for cell in matrix}), 216)
         plans = [{"name": "omit", "omit": [10]}, {"name": "reconnect", "interrupt": [12]}]
         expanded = make_campaign({"fault_scenarios": plans})
         self.assertEqual(len(expanded.cells), 324)

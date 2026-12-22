@@ -79,9 +79,11 @@ def make_campaign(data: dict) -> Campaign:
         for plan in selected:
             if plan is not None:
                 plan.validate_count(count)
-            cells.append(Cell(len(cells) + 1, config, options.get(profile, TransportOptions()), plan))
-    if first_id + len(cells) - 1 > 65535:
-        raise ValueError("campaign exceeds available test IDs")
+            planned_id = first_id + len(cells)
+            if planned_id > 65535:
+                raise ValueError("campaign exceeds available test IDs")
+            cells.append(Cell(len(cells) + 1, replace(config, test_id=planned_id),
+                              options.get(profile, TransportOptions()), plan))
     if mode != "software":
         for profile in profiles:
             physical_adapter(profile, options.get(profile, TransportOptions()), LoopClock())
@@ -121,7 +123,10 @@ def campaign_lock(output: Path):
 
 def attempts(output: Path):
     """Read reserved attempt IDs even if an interruption prevented a state write."""
-    for directory in sorted((output / "runs").iterdir()):
+    runs = output / "runs"
+    if not runs.is_dir():
+        return
+    for directory in sorted(runs.iterdir()):
         if not directory.is_dir():
             continue
         cell, test_id = (int(part) for part in directory.name.split("-"))
