@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="470" height="250" preserveAspectRatio="xMinYMin meet" viewBox="0 0 470 250" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="470" height="250"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-250)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="5" y="180" width="135" height="45" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="35.4785" y="199.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,399) scale(1,-1)">Idle / unconfigured</text>
+			<rect x="175" y="180" width="120" height="45" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="202.2355" y="199.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,399) scale(1,-1)">Configured / idle</text>
+			<rect x="340" y="180" width="125" height="45" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="370.4825" y="199.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,399) scale(1,-1)">Accepted / busy</text>
+			<path d="M 140,202 L 175,202 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="175 202, 168.5526 204.7259, 168.5526 199.2741" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<path d="M 295,202 L 340,202 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="340 202, 333.5526 204.7259, 333.5526 199.2741" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="134.0" y="235" style="font-family: Helvetica; font-size: 7px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,470) scale(1,-1)">CONFIGURE</text>
+			<text x="303.831" y="235" style="font-family: Helvetica; font-size: 7px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,470) scale(1,-1)">INSPECT</text>
+			<rect x="340" y="75" width="125" height="55" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="380.7425" y="107.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,215) scale(1,-1)">Completed</text>
+			<text x="373.988" y="95.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,191) scale(1,-1)">Result cached</text>
+			<path d="M 402,180 L 402,130 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="402 130, 404.7259 136.4474, 399.2741 136.4474" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="347.216" y="151" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,302) scale(1,-1)">Timer finishes</text>
+			<path d="M 340,102 L 235,102 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="235 102, 241.4474 99.27407, 241.4474 104.7259" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<path d="M 235,102 L 235,180 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="235 180, 232.2741 173.5526, 237.7259 173.5526" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="239.54" y="88" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,176) scale(1,-1)">Ready for next job</text>
+			<rect x="5" y="65" width="160" height="65" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="44.482" y="102.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,205) scale(1,-1)">Same boot, link lost:</text>
+			<text x="38.731" y="90.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,181) scale(1,-1)">owned timer continues;</text>
+			<text x="54.238" y="78.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,157) scale(1,-1)">history retained</text>
+			<text x="89.191" y="34" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,68) scale(1,-1)">CLOSE requires idle. Reboot discards RAM history and changes boot ID.</text>
+			<text x="96.94399999999999" y="18" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,36) scale(1,-1)">Rejections never become product FAIL; duplicate requests never restart work.</text>
+		</g>
+	</g>
+</svg>

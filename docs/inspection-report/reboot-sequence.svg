@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="470" height="375" preserveAspectRatio="xMinYMin meet" viewBox="0 0 470 375" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="470" height="375"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-375)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="15" y="337" width="125" height="30" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="39.988" y="349.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,698) scale(1,-1)">Gateway controller</text>
+			<rect x="330" y="337" width="125" height="30" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="374.239" y="349.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,698) scale(1,-1)">ESP32 B</text>
+			<path d="M 78,35 L 78,337 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; stroke-dasharray: 3, 3;"/>
+			<path d="M 392,35 L 392,337 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; stroke-dasharray: 3, 3;"/>
+			<path d="M 78,310 L 392,310 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="392 310, 385.5526 312.7259, 385.5526 307.2741" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="170.524" y="317" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,634) scale(1,-1)">INSPECT job X addressed to boot A</text>
+			<path d="M 392,275 L 78,275 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="78 275, 84.44743 272.2741, 84.44743 277.7259" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="175.43200000000002" y="282" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,564) scale(1,-1)">ACCEPTED: owned work in RAM</text>
+			<text x="172.096" y="247" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,494) scale(1,-1)">Physical EN reset: RAM history lost</text>
+			<path d="M 392,205 L 78,205 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="78 205, 84.44743 202.2741, 84.44743 207.7259" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="161.632" y="212" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,424) scale(1,-1)">Fresh greeting: boot B differs from boot A</text>
+			<text x="149.192" y="177" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,354) scale(1,-1)">Old job X stays UNRESOLVED; replay is fenced</text>
+			<path d="M 78,135 L 392,135 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="392 135, 385.5526 137.7259, 385.5526 132.2741" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="154.084" y="142" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,284) scale(1,-1)">Explicit fresh run and CONFIGURE for boot B</text>
+			<path d="M 78,100 L 392,100 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="392 100, 385.5526 102.7259, 385.5526 97.27407" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="214.548" y="107" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,214) scale(1,-1)">Fresh job Y</text>
+			<path d="M 392,65 L 78,65 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="78 65, 84.44743 62.27407, 84.44743 67.72593" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="136.404" y="72" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,144) scale(1,-1)">Matching COMPLETED; duplicate count 1 -&gt; 1; CLOSE</text>
+			<text x="115.404" y="12" style="font-family: Helvetica; font-size: 8px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,24) scale(1,-1)">Fresh readiness is recovery; lost old work is not silently reexecuted.</text>
+		</g>
+	</g>
+</svg>

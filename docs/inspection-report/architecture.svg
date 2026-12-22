@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="470" height="225" preserveAspectRatio="xMinYMin meet" viewBox="0 0 470 225" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="470" height="225"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-225)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="5" y="135" width="135" height="55" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="38.9885" y="167.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,335) scale(1,-1)">Gateway BClient</text>
+			<text x="33.7325" y="155.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,311) scale(1,-1)">Bounded Controller</text>
+			<rect x="170" y="135" width="125" height="55" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="187.239" y="167.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,335) scale(1,-1)">TCP / MQTT / Modbus</text>
+			<text x="199.992" y="155.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,311) scale(1,-1)">Carrier adapters</text>
+			<rect x="325" y="135" width="140" height="55" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="359.4815" y="167.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,335) scale(1,-1)">ESP32 B protocol</text>
+			<text x="347.23699999999997" y="155.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,311) scale(1,-1)">IDs / history / admission</text>
+			<path d="M 140,163 L 170,163 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="170 163, 163.5526 165.7259, 163.5526 160.2741" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<path d="M 295,163 L 325,163 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="325 163, 318.5526 165.7259, 318.5526 160.2741" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<rect x="325" y="40" width="140" height="55" rx="5" ry="5" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,94%,96%); fill-rule: evenodd;"/>
+			<text x="369.2375" y="72.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,145) scale(1,-1)">B application</text>
+			<text x="350.7335" y="60.5" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,121) scale(1,-1)">Timer and PASS/FAIL</text>
+			<path d="M 395,135 L 395,95 Z" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="395 95, 397.7259 101.4474, 392.2741 101.4474" style="stroke: rgb(8%,19%,29%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,19%,29%); fill-rule: evenodd;"/>
+			<text x="120.71950000000001" y="95" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,190) scale(1,-1)">Same application contract on every carrier</text>
+			<text x="96.71799999999999" y="65" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,130) scale(1,-1)">Gateway validates matching outcomes;</text>
+			<text x="122.2285" y="53" style="font-family: Helvetica; font-size: 9px;fill: rgb(8%,19%,29%); stroke:none;" transform="translate(0,106) scale(1,-1)">B alone computes verdicts</text>
+		</g>
+	</g>
+</svg>
