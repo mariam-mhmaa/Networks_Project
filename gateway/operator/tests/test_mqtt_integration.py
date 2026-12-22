@@ -25,6 +25,23 @@ class Service:
 
 
 class OperatorMqttTests(unittest.IsolatedAsyncioTestCase):
+    async def test_production_receive_honors_cancellation_when_publish_arrives(self):
+        session = Session("127.0.0.1", 1883, "fixture", credential_prefix="MCT431_TEST")
+        entered = asyncio.Event()
+        incoming = asyncio.get_running_loop().create_future()
+
+        async def read():
+            entered.set()
+            return await incoming
+
+        with patch.object(session, "_read", read):
+            task = asyncio.create_task(session.receive())
+            await entered.wait()
+            incoming.set_result((0x30, field(b"lab/status") + b"ready"))
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+
     async def test_authenticated_connect_and_broker_refusal_fixture(self):
         async def broker(reader, writer):
             try:

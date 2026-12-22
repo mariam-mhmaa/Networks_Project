@@ -89,11 +89,14 @@ class Session:
     async def receive(self):
         while True:
             try:
-                header, body = await asyncio.wait_for(self._read(), 12)
+                # Keep the read in the cancellable receiver task.
+                async with asyncio.timeout(12):
+                    header, body = await self._read()
             except TimeoutError:
                 async with self.send_lock:
                     await self._write(0xc0)
-                header, body = await asyncio.wait_for(self._read(), self.timeout)
+                async with asyncio.timeout(self.timeout):
+                    header, body = await self._read()
             if header == 0xd0 and not body:
                 continue
             if header == 0x40 and len(body) == 2:
