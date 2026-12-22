@@ -7,7 +7,8 @@ import re
 from .tracking import Event, ResponseTracker
 
 LOCATIONS = {"omit": "request-before-send", "corrupt": "request-after-crc",
-             "duplicate": "response-before-tracker", "interrupt": "gateway-adapter"}
+             "duplicate": "response-before-tracker", "wire_duplicate": "request-transport",
+             "interrupt": "gateway-adapter"}
 
 
 @dataclass(frozen=True)
@@ -17,6 +18,7 @@ class FaultPlan:
     corrupt: tuple[int, ...] = ()
     duplicate: tuple[int, ...] = ()
     interrupt: tuple[int, ...] = ()
+    wire_duplicate: tuple[int, ...] = ()
     outage_s: float = 0.12
 
     def __post_init__(self) -> None:
@@ -31,7 +33,8 @@ class FaultPlan:
             object.__setattr__(self, operation, tuple(sorted(values)))
         if type(self.outage_s) not in (int, float) or not math.isfinite(self.outage_s) or not 0 < self.outage_s <= 60:
             raise ValueError("outage_s must be in (0, 60]")
-        if len(set(self.omit + self.corrupt + self.interrupt)) != len(self.omit + self.corrupt + self.interrupt):
+        outbound = self.omit + self.corrupt + self.interrupt + self.wire_duplicate
+        if len(set(outbound)) != len(outbound):
             raise ValueError("outbound faults cannot share a sequence")
         if not any(True for _ in self.targets()):
             raise ValueError("fault scenario is empty")

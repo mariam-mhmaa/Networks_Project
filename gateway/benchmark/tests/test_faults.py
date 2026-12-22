@@ -12,6 +12,26 @@ from test_runner import ManualClock
 
 
 class FaultTests(unittest.IsolatedAsyncioTestCase):
+    async def test_wire_duplicate_retransmits_without_second_scheduled_request(self):
+        class CountWire(MockTransport):
+            def __init__(self, clock):
+                super().__init__(clock)
+                self.writes = []
+
+            async def send(self, record, handoff):
+                self.writes.append(record)
+                await super().send(record, handoff)
+
+        clock = ManualClock()
+        driver = CountWire(clock)
+        config = RunConfig(7, 16, 10, 1, Profile.UDP, Condition.CONTROLLED_FAULT,
+                           message_count=1, software=True)
+        plan = FaultPlan("wire", wire_duplicate=(0,))
+        result = await clock.run(run_benchmark(config, driver, clock, fault_plan=plan))
+        self.assertEqual(driver.writes, [encode_atr(7, 0, 16)] * 2)
+        summary = summarize(result)
+        self.assertEqual((summary["sent"], summary["duplicates"], summary["faults_executed"]), (1, 1, 1))
+
     async def test_faults_and_same_run_recovery(self):
         clock = ManualClock()
         config = RunConfig(7, 16, 10, 1, Profile.UDP, Condition.CONTROLLED_FAULT,

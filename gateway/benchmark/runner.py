@@ -136,6 +136,11 @@ async def _send_slots(transport: Transport, clock: Clock, tracker: ResponseTrack
                 await transport.send(record, on_sent)
                 if request.sent_at is None:
                     raise OSError("adapter returned without reporting handoff")
+                if plan is not None and request.seq in plan.wire_duplicate:
+                    def duplicate_sent(at: float | None = None) -> None:
+                        faults.record("wire_duplicate", request.seq, clock.now() if at is None else at,
+                                      True, "second identical ATR handoff")
+                    await transport.send(record, duplicate_sent)
             except OSError as exc:
                 tracker.io_error(clock.now(), "send", exc, request)
                 if request.sent_at is None:

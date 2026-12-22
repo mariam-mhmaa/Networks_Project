@@ -11,16 +11,36 @@ from time import perf_counter_ns
 
 from .carriers import PROFILES, make_inspection_client
 from .client import Settings
-from .wire import encode
+from .wire import ProtocolError, encode
 
 
 async def measure(client, settings, count, duplicate_part=None, reconnect_part=None):
     started = perf_counter_ns()
     events, results = [], []
+    disconnect_job = None
+    interruption = None
+    recovery = {}
+
+    async def interrupt(identifier):
+        await client.close()
+        recovery["interrupted_ns"] = perf_counter_ns()
+        events.append({"elapsed_ns": recovery["interrupted_ns"] - started, "event": "logical_interruption",
+                       "application_bytes": "", "message": {"job_id": identifier}})
+        await asyncio.sleep(0.05)
+        await client.connect()
+        recovery["reconnected_ns"] = perf_counter_ns()
+        events.append({"elapsed_ns": recovery["reconnected_ns"] - started, "event": "logical_reconnection",
+                       "application_bytes": "", "message": {"job_id": identifier}})
+
     def observe(kind, message):
+        nonlocal interruption
         events.append({"elapsed_ns": perf_counter_ns() - started, "event": kind,
                        "application_bytes": len(encode(message)) - 4 if kind in ("send", "receive") else "",
                        "message": message})
+        if (disconnect_job and interruption is None and kind == "receive" and
+                message.get("type") == "ACCEPTED" and message.get("job_id") == disconnect_job):
+            interruption = asyncio.create_task(interrupt(disconnect_job))
+
     client.link.log = observe
     batch = client.ids.new("EVAL")
     selected = False
@@ -35,25 +55,34 @@ async def measure(client, settings, count, duplicate_part=None, reconnect_part=N
         if setup["state"] == "COMPLETED":
             for part in range(1, count + 1):
                 identifier = client.ids.new("INSP")
+                if part == reconnect_part:
+                    disconnect_job = identifier
                 sent = perf_counter_ns()
                 outcome = await client.inspect(part, identifier=identifier)
+                received = perf_counter_ns()
                 row = {"part": part, "job_id": identifier, "outcome": outcome.state,
-                       "request_to_outcome_ns": perf_counter_ns() - sent,
+                       "request_to_outcome_ns": received - sent,
                        "result": outcome.result, "evidence": asdict(outcome.evidence)}
                 results.append(row)
+                if part == reconnect_part:
+                    fault = {"state": "no_acceptance_observed"}
+                    row["recovery"] = fault
+                    if interruption is not None:
+                        try:
+                            await interruption
+                            fault["state"] = "reconnected"
+                        except (OSError, ProtocolError, ValueError) as exc:
+                            fault.update(state="reconnect_failed", detail=str(exc))
+                        fault.update({key: stamp - started for key, stamp in recovery.items()})
+                        if (outcome.state == "COMPLETED" and "reconnected_ns" in recovery and
+                                received >= recovery["reconnected_ns"]):
+                            row["logical_recovery_ns"] = received - recovery["interrupted_ns"]
                 if outcome.state != "COMPLETED":
                     break
-                if part == duplicate_part or part == reconnect_part:
+                if part == duplicate_part:
                     baseline = await client.query(identifier)
                     old = client.link.heartbeat.get("executions")
-                    recovered_at = None
-                    if part == reconnect_part:
-                        disconnected = perf_counter_ns()
-                        await client.close()
-                        await client.connect()
-                        recovered_at = disconnected
                     replay = await client.inspect(part, identifier=identifier)
-                    recovered_reply = perf_counter_ns()
                     row["duplicate"] = {"outcome": replay.state, "result_unchanged": replay.result == outcome.result,
                                         "baseline_query": baseline.state, "executions_before": old}
                     # A new heartbeat verifies no extra execution. A timeout is recorded as unknown.
@@ -65,13 +94,14 @@ async def measure(client, settings, count, duplicate_part=None, reconnect_part=N
                         row["duplicate"]["executions_after"] = client.link.heartbeat.get("executions")
                     except TimeoutError:
                         row["duplicate"]["executions_after"] = None
-                    if recovered_at is not None and replay.state == "COMPLETED":
-                        row["logical_recovery_ns"] = recovered_reply - recovered_at
     except Exception as exc:
         events.append({"elapsed_ns": perf_counter_ns() - started, "event": "error",
                        "application_bytes": "", "message": {"error": str(exc)}})
     finally:
         try:
+            if interruption is not None and not interruption.done():
+                interruption.cancel()
+                await asyncio.gather(interruption, return_exceptions=True)
             if selected:
                 closure = asdict(await client.close_run())
         except Exception as exc:
@@ -88,7 +118,7 @@ def export(path, profile, report):
                                          encoding="utf-8")
     for name, rows, columns in (
         ("jobs", report["jobs"], ("part", "job_id", "outcome", "request_to_outcome_ns",
-                                  "result", "evidence", "duplicate", "logical_recovery_ns")),
+                                  "result", "evidence", "duplicate", "recovery", "logical_recovery_ns")),
         ("events", report["events"], ("elapsed_ns", "event", "application_bytes", "message")),
     ):
         with (path / f"{name}.csv").open("w", newline="", encoding="utf-8") as stream:
@@ -117,6 +147,7 @@ def main():
     parser.add_argument("--profile", choices=PROFILES)
     parser.add_argument("--host")
     parser.add_argument("--port", type=int)
+    parser.add_argument("--ca", help="PEM CA for the gateway MQTT connection")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--analyze", type=Path, nargs="+")
     parser.add_argument("--jobs", type=int, default=8)
@@ -136,7 +167,7 @@ def main():
     if args.output.exists() or any(part is not None and not 1 <= part <= args.jobs
                                   for part in (args.duplicate_part, args.reconnect_part)):
         parser.error("use a new output path and fault targets within the run")
-    report = asyncio.run(measure(make_inspection_client(args.profile, args.host, args.port),
+    report = asyncio.run(measure(make_inspection_client(args.profile, args.host, args.port, ca=args.ca),
                                  Settings(args.inspection_ms, args.n, args.k), args.jobs,
                                  args.duplicate_part, args.reconnect_part))
     export(args.output, args.profile, report)

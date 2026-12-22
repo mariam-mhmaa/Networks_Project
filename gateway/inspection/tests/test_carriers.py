@@ -1,8 +1,14 @@
 import asyncio
+from collections import deque
+from contextlib import suppress
+import struct
 import unittest
 
 from gateway.inspection.carriers import ChannelLink, MqttInspection, ROOT
+from gateway.inspection.client import BClient, Settings
+from gateway.inspection.modbus import Mailbox
 from gateway.inspection.wire import Restarted, encode
+from gateway.inspection.wire import decode, receive
 from gateway.mqtt_session import Publication
 
 
@@ -60,3 +66,139 @@ class CarrierTests(unittest.IsolatedAsyncioTestCase):
         for retained, qos, seq in ((True, 1, 1), (False, 0, 2), (False, 1, 3)):
             frames.put_nowait(Publication(f"{ROOT}/status", encode(heartbeat(seq))[4:], retained, qos))
         self.assertEqual((await asyncio.wait_for(channel.read(), 1))["heartbeat_no"], 3)
+
+    async def test_configure_inspect_replay_close_across_carriers(self):
+        for profile in ("tcp", "mqtt", "modbus"):
+            with self.subTest(profile=profile):
+                await self.lifecycle(profile)
+
+    async def lifecycle(self, profile):
+        loop = asyncio.get_running_loop()
+        settings = Settings(1, 2, 0)
+        executed = set()
+
+        def application(request):
+            action = request["type"]
+            envelope = {name: request[name] for name in ("v", "boot_id", "run_no", "batch_id")}
+            envelope["action"] = action
+            key = "job_id" if action == "INSPECT" else "cmd_id"
+            envelope[key] = request[key]
+            result = dict(envelope, config_version=1, state="COMPLETED", elapsed_ms=0, settings=settings.fields())
+            if action == "INSPECT":
+                envelope["part_id"] = request["part_id"]
+                result.update(part_id=request["part_id"], verdict="FAIL", elapsed_ms=1)
+                if request[key] in executed:
+                    return [{**envelope, "type": "COMPLETED", "result": result}]
+                executed.add(request[key])
+            elif action == "CLOSE":
+                result["closed"] = True
+            return [{**envelope, "type": "RECEIVED"}, {**envelope, "type": "ACCEPTED"},
+                    {**envelope, "type": "COMPLETED", "result": result}]
+
+        async def tcp_peer(reader, writer):
+            try:
+                writer.write(encode(heartbeat(1)))
+                await writer.drain()
+                while True:
+                    for response in application(await receive(reader)):
+                        writer.write(encode(response))
+                    await writer.drain()
+            except (asyncio.IncompleteReadError, OSError):
+                pass
+            finally:
+                writer.close()
+                with suppress(OSError):
+                    await writer.wait_closed()
+
+        class MqttFixture:
+            def __init__(self):
+                self.events = asyncio.Queue()
+                self.closed = True
+
+            async def connect(self, subscriptions):
+                self.closed = False
+                self.events.put_nowait(Publication(f"{ROOT}/status", encode(heartbeat(1))[4:], False, 1))
+
+            async def close(self):
+                self.closed = True
+
+            def is_closing(self):
+                return self.closed
+
+            async def receive(self):
+                return await self.events.get()
+
+            async def publish(self, topic, body):
+                for response in application(decode(body)):
+                    leaf = "result" if response["type"] == "COMPLETED" else "ack"
+                    self.events.put_nowait(Publication(f"{ROOT}/{leaf}", encode(response)[4:], False, 1))
+
+        async def modbus_peer(reader, writer):
+            events = deque([encode(heartbeat(1))[4:]])
+            request = bytearray()
+            length = 0
+            token = 1
+            beat = 1
+            last_beat = loop.time()
+            try:
+                while True:
+                    tid, _, size, unit = struct.unpack(">HHHB", await reader.readexactly(7))
+                    pdu = await reader.readexactly(size - 1)
+                    address, words = struct.unpack(">HH", pdu[1:5])
+                    if pdu[0] == 16:
+                        if address == 0:
+                            length = int.from_bytes(pdu[10:12], "big")
+                            request.clear()
+                        elif address == 600:
+                            events.extend(encode(item)[4:] for item in application(decode(request[:length])))
+                        elif address == 1200:
+                            events.popleft()
+                            token += 1
+                        else:
+                            request.extend(pdu[6:])
+                        reply = pdu[:5]
+                    else:
+                        size = 2 * words
+                        if address == 640:
+                            if not events and loop.time() - last_beat >= 0.25:
+                                beat += 1
+                                events.append(encode(heartbeat(beat))[4:])
+                                last_beat = loop.time()
+                            body = struct.pack(">IH", token if events else 0, len(events[0]) if events else 0)
+                        else:
+                            offset = 2 * (address - 656)
+                            body = events[0][offset:offset + size].ljust(size, b"\0")
+                        reply = bytes([3, size]) + body
+                    writer.write(struct.pack(">HHHB", tid, 0, len(reply) + 1, unit) + reply)
+                    await writer.drain()
+            except (asyncio.IncompleteReadError, OSError):
+                pass
+            finally:
+                writer.close()
+                with suppress(OSError):
+                    await writer.wait_closed()
+
+        server = await asyncio.start_server(modbus_peer if profile == "modbus" else tcp_peer, "127.0.0.1", 0)
+        async with server:
+            host, port = server.sockets[0].getsockname()[:2]
+            link = None
+            if profile == "mqtt":
+                mqtt = MqttInspection(host, port)
+                mqtt.session = MqttFixture()
+                link = ChannelLink(host, port, mqtt)
+            elif profile == "modbus":
+                link = ChannelLink(host, port, Mailbox(host, port))
+            client = BClient(host, port, link=link)
+            try:
+                await client.connect()
+                client.select_run("batch", 1)
+                self.assertEqual((await client.configure(settings)).state, "COMPLETED")
+                first = await client.inspect(2, identifier="same-job")
+                again = await client.inspect(2, identifier="same-job")
+                self.assertEqual(first.state, "COMPLETED", first.reason)
+                self.assertEqual(again.state, "COMPLETED", again.reason)
+                self.assertEqual((first.result["verdict"], again.result), ("FAIL", first.result))
+                self.assertEqual(executed, {"same-job"})
+                self.assertEqual((await client.close_run()).state, "COMPLETED")
+            finally:
+                await client.close()
