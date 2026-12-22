@@ -21,9 +21,9 @@ class Settings:
 
 
 class BClient:
-    def __init__(self, host, port=5001, *, ids=None, policy=None, log=None):
+    def __init__(self, host, port=5001, *, ids=None, policy=None, log=None, link=None):
         self.ids = ids or Ids()
-        self.link = Link(host, port, log=log)
+        self.link = Link(host, port, log=log) if link is None else link
         self.controller = Controller(self.link, self.ids, policy)
         self.batch_id = None
         self.run_no = None

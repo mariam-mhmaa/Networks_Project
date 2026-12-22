@@ -11,12 +11,46 @@ menu "Inspection Station Wi-Fi"
 endmenu
 
 menu "Inspection Station TCP"
+    choice INSPECTION_CARRIER
+        prompt "Inspection application carrier"
+        default INSPECTION_CARRIER_TCP
+        config INSPECTION_CARRIER_TCP
+            bool "Custom TCP"
+        config INSPECTION_CARRIER_MQTT
+            bool "MQTT QoS 1"
+        config INSPECTION_CARRIER_MODBUS
+            bool "Modbus TCP mailbox"
+    endchoice
+
+    config INSPECTION_MQTT_HOST
+        string "Inspection MQTT broker IPv4 address"
+        depends on INSPECTION_CARRIER_MQTT
+        default ""
+    config INSPECTION_MQTT_PORT
+        int "Inspection MQTT broker port"
+        depends on INSPECTION_CARRIER_MQTT
+        range 1 65535
+        default 1883
+    config INSPECTION_MQTT_USER
+        string "Inspection station broker user"
+        depends on INSPECTION_CARRIER_MQTT
+        default ""
+    config INSPECTION_MQTT_PASSWORD
+        string "Inspection station broker password"
+        depends on INSPECTION_CARRIER_MQTT
+        default ""
+    config INSPECTION_MODBUS_PORT
+        int "Inspection Modbus TCP port"
+        depends on INSPECTION_CARRIER_MODBUS
+        range 1 65535
+        default 5502
     config INSPECTION_TCP_PORT
         int "TCP listening port"
         range 1024 65535
         default 5001
     config INSPECTION_TRANSPORT_DIAGNOSTIC
         bool "Enable test-only framed echo (no inspection protocol)"
+        depends on INSPECTION_CARRIER_TCP
         default n
         help
             Echo received frames to test physical PC-to-B TCP communication.

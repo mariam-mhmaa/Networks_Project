@@ -13,10 +13,17 @@
 #include "lwip/sockets.h"
 #include "tcp_service.h"
 #include "inspection_protocol.h"
+#include "mailbox.h"
 
 static const char *TAG = "inspection_wifi";
 static EventGroupHandle_t network_events;
 #define WIFI_READY BIT0
+
+static bool wifi_ready(void) {
+    return (xEventGroupGetBits(network_events) & WIFI_READY) != 0;
+}
+
+void b_mqtt_run(s_protocol *, bool (*ready)(void));
 
 static bool receive_frame(const uint8_t *payload, size_t length, void *context)
 {
@@ -47,6 +54,13 @@ static void tcp_task(void *context)
     boot[32] = 0;
     b_tcp_init(&service, receive_frame, &protocol);
     b_protocol_init(&protocol, &service, boot);
+#if CONFIG_INSPECTION_CARRIER_MODBUS
+    b_modbus_run(&protocol, wifi_ready);
+    return;
+#elif CONFIG_INSPECTION_CARRIER_MQTT
+    b_mqtt_run(&protocol, wifi_ready);
+    return;
+#endif
     ESP_LOGI(TAG, "Inspection protocol v1 boot=%s", boot);
 #endif
     uint64_t next_listener_attempt = 0;
@@ -56,7 +70,7 @@ static void tcp_task(void *context)
         /* Accepted work progresses even while Wi-Fi/TCP is unavailable. */
         b_protocol_tick(&protocol, now_ms);
 #endif
-        if (!(xEventGroupGetBits(network_events) & WIFI_READY)) {
+        if (!wifi_ready()) {
             b_tcp_close(&service);
             vTaskDelay(pdMS_TO_TICKS(20));
             continue;

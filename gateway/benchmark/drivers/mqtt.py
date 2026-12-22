@@ -17,25 +17,25 @@ def field(value: bytes) -> bytes:
     return len(value).to_bytes(2, "big") + value
 
 
-def packet(header: int, body: bytes = b"") -> bytes:
+def packet(header: int, body: bytes = b"", *, limit: int = LIMIT) -> bytes:
     size = len(body)
-    if size > LIMIT:
+    if size > limit or size >= 16384:
         raise ValueError("MQTT packet exceeds benchmark limit")
     length = bytes([size]) if size < 128 else bytes([size % 128 | 128, size // 128])
     return bytes([header]) + length + body
 
 
-async def read_packet(reader: asyncio.StreamReader, timeout: float) -> tuple[int, bytes]:
+async def read_packet(reader: asyncio.StreamReader, timeout: float, *, limit: int = LIMIT) -> tuple[int, bytes]:
     header = (await reader.readexactly(1))[0]
     try:
         async with asyncio.timeout(timeout):
             size = (await reader.readexactly(1))[0]
             if size & 128:
                 high = (await reader.readexactly(1))[0]
-                if not 1 <= high <= LIMIT // 128:
+                if not 1 <= high <= min(127, limit // 128):
                     raise OSError("invalid MQTT remaining length")
                 size = size % 128 + 128 * high
-            if size > LIMIT:
+            if size > limit:
                 raise OSError("MQTT packet exceeds benchmark limit")
             return header, await reader.readexactly(size)
     except TimeoutError as exc:

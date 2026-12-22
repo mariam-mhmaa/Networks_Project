@@ -122,7 +122,7 @@ class Link:
             if self.writer and not self.writer.is_closing() and self.fresh:
                 return
             await self._close_transport()
-            reader, self.writer = await asyncio.open_connection(self.host, self.port)
+            reader, self.writer = await self._open()
             self.ready = asyncio.get_running_loop().create_future()
             # A failed greeting is read below, so consume its exception exactly once.
             self.reader_task = asyncio.create_task(self._reader(reader, self.writer))
@@ -136,7 +136,7 @@ class Link:
         failure = None
         try:
             while True:
-                message = await receive(reader)
+                message = await self._read_message(reader)
                 now = asyncio.get_running_loop().time()
                 if self.boot_id and message["boot_id"] != self.boot_id:
                     raise Restarted("ESP32 B restarted; old operations cannot be replayed")
@@ -147,6 +147,14 @@ class Link:
                             and message.get("state") in {"IDLE", "BUSY"}
                             and isinstance(message.get("batch_id"), str)):
                         raise ProtocolError("malformed heartbeat")
+                    if message.get("station") != "B":
+                        raise ProtocolError("unexpected heartbeat station")
+                    heartbeat_no = message.get("heartbeat_no")
+                    previous = (self.heartbeat or {}).get("heartbeat_no")
+                    if not uint(heartbeat_no, 2**53-1, 1):
+                        raise ProtocolError("invalid heartbeat counter")
+                    if previous is not None and heartbeat_no <= previous:
+                        continue
                     self.boot_id = message["boot_id"]
                     # A validated heartbeat from the original boot establishes
                     # the new connection. A previous transport error must not
@@ -180,7 +188,7 @@ class Link:
             if not self.ready.done():
                 self.ready.set_exception(exc)
         finally:
-            writer.close()
+            await self._disconnect(writer)
             if failure:
                 for queue in set(self.routes.values()):
                     if not queue.full():
@@ -191,20 +199,30 @@ class Link:
         if message["boot_id"] != self.boot_id:
             raise Restarted("immutable request addressed to another receiver boot")
         async with self.write_lock:
-            self.writer.write(payload)
-            await self.writer.drain()
+            await self._write_payload(self.writer, payload)
         self.log("send", message)
+
+    async def _open(self):
+        return await asyncio.open_connection(self.host, self.port)
+
+    async def _read_message(self, reader):
+        return await receive(reader)
+
+    async def _write_payload(self, writer, payload):
+        writer.write(payload)
+        await writer.drain()
+
+    async def _disconnect(self, writer):
+        writer.transport.abort()
 
     async def _close_transport(self):
         task, self.reader_task = self.reader_task, None
-        if self.writer:
-            # Graceful stream close can wait for an unreachable peer's send
-            # buffer. Abort is immediate; operation recovery retains identity.
-            self.writer.transport.abort()
-            self.writer = None
+        writer, self.writer = self.writer, None
         if task and task is not asyncio.current_task():
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+        elif writer:
+            await self._disconnect(writer)
         if self.ready and self.ready.done() and not self.ready.cancelled():
             self.ready.exception()
 
