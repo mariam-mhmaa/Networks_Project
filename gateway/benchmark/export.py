@@ -11,7 +11,7 @@ import platform
 from .metrics import recovery_intervals, summarize
 from .runner import RunResult
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 REQUEST_FIELDS = (
     "schema_version", "test_id", "seq", "scheduled_s", "sent_s", "first_valid_received_s",
@@ -19,7 +19,7 @@ REQUEST_FIELDS = (
 )
 EVENT_FIELDS = (
     "schema_version", "run_test_id", "event_index", "observed_s", "kind", "response_test_id",
-    "seq", "late", "out_of_order", "record_hex", "detail",
+    "seq", "late", "out_of_order", "record_hex", "detail", "fault", "location", "executed",
 )
 
 
@@ -72,6 +72,9 @@ def export_run(result: RunResult, output: Path, *, adapter: str,
         "out_of_order": int(event.out_of_order),
         "record_hex": event.record_hex,
         "detail": event.detail,
+        "fault": event.fault,
+        "location": event.location,
+        "executed": None if event.executed is None else int(event.executed),
     } for index, event in enumerate(result.events))
     _write_csv(output / "events.csv", EVENT_FIELDS, event_rows)
 
@@ -80,6 +83,7 @@ def export_run(result: RunResult, output: Path, *, adapter: str,
         "test_id": config.test_id,
         "profile": config.profile.value,
         "condition": config.condition.value,
+        "fault_scenario": result.fault_plan.name if result.fault_plan is not None else "",
         "repetition": config.repetition,
         "payload_size": config.payload_size,
         "requested_rate_mps": config.rate,
@@ -96,6 +100,7 @@ def export_run(result: RunResult, output: Path, *, adapter: str,
         "evidence_mode": summary["evidence_mode"],
         "software": config.software,
         "config": asdict(config),
+        "fault_plan": asdict(result.fault_plan) if result.fault_plan is not None else None,
         "clock": "gateway monotonic, seconds relative to run start in CSV",
         "observation_s": elapsed(result.observation_end),
         "effective_max_outstanding": result.outstanding_limit,

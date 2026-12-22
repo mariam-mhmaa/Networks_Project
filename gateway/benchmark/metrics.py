@@ -73,6 +73,11 @@ def summarize(result: RunResult) -> dict[str, int | float | None]:
         "transport_errors": events["transport_error"],
         "transport_rejections": events["transport_rejected"],
         "timing_errors": events["timing_error"],
+        "stale_before_reconnect": events["stale_before_reconnect"],
+        "faults_executed": sum(event.executed is True for event in result.events),
+        "faults_not_executed": sum(event.executed is False for event in result.events),
+        "responder_rejections": sum(event.kind == "diagnostic" and event.detail.startswith("rejected_atr")
+                                    for event in result.events),
         "unique_payload_bytes": delivered_bytes,
         "goodput_bytes_s": delivered_bytes / duration if duration > 0 else None,
         "achieved_rate_mps": (len(sends) - 1) / span if span > 0 else None,

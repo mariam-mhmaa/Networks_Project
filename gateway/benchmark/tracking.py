@@ -43,6 +43,9 @@ class Event:
     late: bool = False
     out_of_order: bool = False
     detail: str = ""
+    fault: str = ""
+    location: str = ""
+    executed: bool | None = None
 
 
 class ResponseTracker:
@@ -55,6 +58,7 @@ class ResponseTracker:
         self.events: list[Event] = []
         self.observation_end = float("inf")
         self.highest_seq = -1
+        self.minimum_seq = 0
 
     def outstanding(self, now: float) -> int:
         """Count sent requests still waiting inside their deadline."""
@@ -76,6 +80,9 @@ class ResponseTracker:
             self.events.append(Event(at, "wrong_test_id", test_id, seq, raw))
             return
         request = self.requests.get((test_id, seq))
+        if request is not None and seq < self.minimum_seq:
+            self.events.append(Event(at, "stale_before_reconnect", test_id, seq, raw))
+            return
         if request is None or (request.sent_at is None and request.attempted_at is None):
             self.events.append(Event(at, "unexpected_sequence", test_id, seq, raw))
             return

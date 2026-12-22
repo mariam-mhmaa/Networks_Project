@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TypeAlias
 
 from .atr import decode_atr
-from .transport import Clock, LinkNotice
+from .transport import Clock, Handoff, LinkNotice
 
 MockItem: TypeAlias = bytes | LinkNotice | OSError
 
@@ -51,12 +51,18 @@ class MockTransport:
         self.connected = False
 
     async def connect(self) -> None:
+        self.incoming = asyncio.Queue()
         self.connected = True
 
-    async def send(self, record: bytes, on_sent: Callable[[], None]) -> None:
+    async def send(self, record: bytes, on_sent: Handoff) -> None:
         if not self.connected:
             raise OSError("mock transport closed")
-        _, seq, _ = decode_atr(record)
+        try:
+            _, seq, _ = decode_atr(record)
+        except ValueError:
+            on_sent()
+            self.incoming.put_nowait(LinkNotice("diagnostic", "rejected_atr mock responder"))
+            return
         if seq in self.send_failures:
             raise OSError("scripted send failure")
         on_sent()
