@@ -19,7 +19,8 @@ async def issue(host, port, ca, operator, action, fields, timeout, command_id=No
         raise ValueError("invalid command ID")
     session = Session(host, port, "mctop" + secrets.token_hex(8), credential_prefix="MCT431_OPERATOR", ca=ca)
     try:
-        await session.connect([(f"{ROOT}/status", 0), (f"{ROOT}/ack", 1), (f"{ROOT}/result", 1)])
+        await session.connect([(f"{ROOT}/status", 0), (f"{ROOT}/receipt", 1),
+                               (f"{ROOT}/ack", 1), (f"{ROOT}/result", 1)])
         sent = False
         async with asyncio.timeout(timeout):
             while True:

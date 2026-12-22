@@ -2,6 +2,7 @@ user operator
 topic write mct431/operator/v1/command/+
 topic write mct431/operator/v1/alive
 topic read mct431/operator/v1/status
+topic read mct431/operator/v1/receipt
 topic read mct431/operator/v1/ack
 topic read mct431/operator/v1/result
 
@@ -9,6 +10,7 @@ user gateway_operator
 topic read mct431/operator/v1/command/+
 topic read mct431/operator/v1/alive
 topic write mct431/operator/v1/status
+topic write mct431/operator/v1/receipt
 topic write mct431/operator/v1/ack
 topic write mct431/operator/v1/result
 

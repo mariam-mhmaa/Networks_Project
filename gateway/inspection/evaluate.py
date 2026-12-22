@@ -14,6 +14,17 @@ from .client import Settings
 from .wire import ProtocolError, encode
 
 
+async def fresh_execution_count(link):
+    previous = (link.heartbeat or {}).get("heartbeat_no", 0)
+    try:
+        async with asyncio.timeout(2):
+            while (link.heartbeat or {}).get("heartbeat_no", 0) <= previous:
+                await asyncio.sleep(0.02)
+            return link.heartbeat.get("executions")
+    except TimeoutError:
+        return None
+
+
 async def measure(client, settings, count, duplicate_part=None, reconnect_part=None):
     started = perf_counter_ns()
     events, results = [], []
@@ -81,19 +92,14 @@ async def measure(client, settings, count, duplicate_part=None, reconnect_part=N
                     break
                 if part == duplicate_part:
                     baseline = await client.query(identifier)
-                    old = client.link.heartbeat.get("executions")
+                    old = await fresh_execution_count(client.link)
                     replay = await client.inspect(part, identifier=identifier)
                     row["duplicate"] = {"outcome": replay.state, "result_unchanged": replay.result == outcome.result,
                                         "baseline_query": baseline.state, "executions_before": old}
-                    # A new heartbeat verifies no extra execution. A timeout is recorded as unknown.
-                    counter = client.link.heartbeat["heartbeat_no"]
-                    try:
-                        async with asyncio.timeout(2):
-                            while client.link.heartbeat["heartbeat_no"] <= counter:
-                                await asyncio.sleep(0.02)
-                        row["duplicate"]["executions_after"] = client.link.heartbeat.get("executions")
-                    except TimeoutError:
-                        row["duplicate"]["executions_after"] = None
+                    after = await fresh_execution_count(client.link)
+                    row["duplicate"]["executions_after"] = after
+                    row["duplicate"]["verified"] = (old is not None and old == after and
+                                                     replay.state == "COMPLETED" and replay.result == outcome.result)
     except Exception as exc:
         events.append({"elapsed_ns": perf_counter_ns() - started, "event": "error",
                        "application_bytes": "", "message": {"error": str(exc)}})
@@ -109,6 +115,7 @@ async def measure(client, settings, count, duplicate_part=None, reconnect_part=N
         finally:
             await client.close()
     return {"batch_id": batch, "settings": settings.fields(), "requested_jobs": count,
+            "fault_targets": {"duplicate_part": duplicate_part, "reconnect_part": reconnect_part},
             "setup": setup, "closure": closure, "jobs": results, "events": events}
 
 
@@ -172,8 +179,13 @@ def main():
                                  args.duplicate_part, args.reconnect_part))
     export(args.output, args.profile, report)
     summary = summarize(report)
+    if args.duplicate_part is not None:
+        summary["duplicate_verified"] = any(row.get("duplicate", {}).get("verified") for row in report["jobs"])
+    if args.reconnect_part is not None:
+        summary["recovery_verified"] = any("logical_recovery_ns" in row for row in report["jobs"])
     print(json.dumps(summary))
-    return int(summary["completed_jobs"] != args.jobs or summary["closure"] != "COMPLETED")
+    return int(summary["completed_jobs"] != args.jobs or summary["closure"] != "COMPLETED" or
+               summary.get("duplicate_verified") is False or summary.get("recovery_verified") is False)
 
 
 if __name__ == "__main__":

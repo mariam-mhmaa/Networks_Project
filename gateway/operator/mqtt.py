@@ -76,6 +76,11 @@ class OperatorMqtt:
             self.pending[identifier] = None
         else:
             LOG.warning("Operator MQTT command rejected by shared admission, status=%d", status)
+        registered = self.service.lookup(identifier)
+        if registered:
+            await self._publish("receipt", {"gateway_id": registered.get("gateway_id"), "cmd_id": identifier,
+                                            "command": action, "phase": "received",
+                                            "received_at": registered["received_at"]})
         await self._publish("ack", {**ack, "status": status})
 
     async def _status(self):

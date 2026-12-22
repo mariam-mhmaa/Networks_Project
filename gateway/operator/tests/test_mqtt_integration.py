@@ -20,6 +20,9 @@ class Service:
             self.records[identifier] = {"cmd_id": identifier, "command": action, "accepted": True}
         return 202, self.records[identifier]
 
+    def lookup(self, identifier):
+        return {**self.records[identifier], "received_at": 12}
+
 
 class OperatorMqttTests(unittest.IsolatedAsyncioTestCase):
     async def test_authenticated_connect_and_broker_refusal_fixture(self):
@@ -72,4 +75,6 @@ class OperatorMqttTests(unittest.IsolatedAsyncioTestCase):
         for _ in range(2):
             await bridge.dispatch(Publication(topic, valid, False, 1))
         self.assertEqual(service.executions, 1)
-        self.assertEqual(published[-1][1], published[-2][1])
+        self.assertEqual(published[-2][0], "receipt")
+        self.assertEqual(published[-2][1]["phase"], "received")
+        self.assertEqual(published[-2:], published[-4:-2])
