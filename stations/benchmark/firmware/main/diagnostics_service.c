@@ -19,7 +19,7 @@ static void store32(uint8_t *wire, uint32_t value)
 static void snapshot(uint8_t *wire)
 {
     const benchmark_counts *profiles[5] = {
-#ifdef CONFIG_BENCHMARK_SERIAL
+#if defined(CONFIG_BENCHMARK_SERIAL) || defined(CONFIG_BENCHMARK_INTEGRATED)
         [0] = benchmark_serial_counts(),
 #endif
 #ifdef CONFIG_BENCHMARK_TCP

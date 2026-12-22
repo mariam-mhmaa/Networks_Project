@@ -1,4 +1,8 @@
 menu "Benchmark A"
+    config BENCHMARK_INTEGRATED
+        bool "Integrated production and benchmark image"
+        default n
+
     config BENCHMARK_SERIAL
         bool "Enable USB serial benchmark responder"
         default y

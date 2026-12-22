@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 import asyncio
 import json
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 from fastapi import FastAPI, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -20,12 +21,17 @@ def pairs(items):
     return obj
 
 
-def create_app(service):
+def create_app(service, mqtt=None):
     @asynccontextmanager
     async def lifespan(app):
         await service.start()
+        if mqtt:
+            mqtt.start()
         try: yield
-        finally: await service.shutdown()
+        finally:
+            if mqtt:
+                await mqtt.close()
+            await service.shutdown()
 
     app = FastAPI(lifespan=lifespan)
     app.state.operator = service
@@ -59,6 +65,18 @@ def create_app(service):
             return Response(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False)+"\n",
                             media_type="application/json", headers=headers)
         return JSONResponse(value or {"error": "Unknown batch"}, status_code=200 if value else 404, headers=headers)
+
+    @app.get("/api/benchmarks/{run}/{filename}")
+    async def benchmark_file(run: str, filename: str):
+        modes = service.modes
+        if (not modes or not re.fullmatch(r"run-[a-f0-9]{24}", run) or
+                filename not in {"summary.csv", "requests.csv", "events.csv", "manifest.json"}):
+            return JSONResponse({"error": "Unknown benchmark evidence"}, status_code=404)
+        directory = modes.output / run
+        artifact = directory / filename
+        if directory.is_symlink() or artifact.is_symlink() or not artifact.is_file():
+            return JSONResponse({"error": "Unknown benchmark evidence"}, status_code=404)
+        return FileResponse(artifact, filename=filename, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/{action}")
     async def command(action: str, request: Request):

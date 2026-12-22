@@ -1,7 +1,7 @@
 /* Validated full snapshots; every result comes from the gateway/station. */
 (function(root){
   'use strict';
-  const actions=['start','pause','resume','stop','configure','reconcile','continue','recover_a','recover_b','close_orphans'];
+  const actions=['start','pause','resume','stop','configure','reconcile','continue','recover_a','recover_b','close_orphans','mode_benchmark','mode_production','benchmark_start'];
   const phases=['received','accepted','completed','rejected','unresolved'];
   const assert=(ok,text)=>{if(!ok)throw new Error(text);};
   const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -17,6 +17,7 @@
     assert(s&&s.schema_version===1&&s.type==='status'&&typeof s.simulation==='boolean','Invalid status schema');
     assert(identifier(s.gateway_id)&&integer(s.status_seq),'Invalid gateway identity/sequence');
     assert(['Idle','Running','Paused','Fault'].includes(s.state),'Invalid operating state');
+    if(s.mode!==undefined)assert(['production','benchmark','transition','fault'].includes(s.mode),'Invalid integration mode');
     assert(s.fault===null||typeof s.fault==='string','Invalid Fault');assert(s.state!=='Fault'||!!s.fault,'Fault needs a reason');
     const b=s.batch,c=s.counts,q=s.queue;
     assert(b&&integer(b.target,0,64)&&integer(b.elapsed_ms)&&['none','active','completed','incomplete'].includes(b.outcome),'Invalid batch');

@@ -10,8 +10,9 @@ from gateway.inspection.coordinator import GatewayFault
 from gateway.inspection.wire import ID, uint
 from gateway.production.client import ProductionSettings
 from .history import History
+from .mode import MODE_ACTIONS
 
-ACTIONS = {"start", "pause", "resume", "stop", "configure", "reconcile", "continue", "recover_a", "recover_b", "close_orphans"}
+ACTIONS = {"start", "pause", "resume", "stop", "configure", "reconcile", "continue", "recover_a", "recover_b", "close_orphans"} | MODE_ACTIONS
 
 
 class AdmissionError(Exception):
@@ -33,6 +34,10 @@ class OperatorService:
         if not math.isfinite(lease_s) or lease_s <= 0:
             raise ValueError("lease_s must be finite and positive")
         self.core, self.simulation = core, simulation
+        self.inspection_protocol = "tcp"
+        self.mqtt_connected = False
+        self.modes = None
+        self.station_access = asyncio.Lock()
         self.evidence=evidence
         self.history = History(core.b.ledger)
         self.audit_queue = asyncio.Queue(maxsize=4096)
@@ -142,6 +147,31 @@ class OperatorService:
 
     def _validate(self, action, body):
         common = {"schema_version", "gateway_id", "operator_id", "cmd_id"}
+        if action in MODE_ACTIONS:
+            if self.modes is None:
+                raise AdmissionError("Integrated A mode control is disabled", 404)
+            expected = common | ({"profile", "payload_size", "rate", "messages"} if action == "benchmark_start" else set())
+            if set(body) != expected or type(body["schema_version"]) is not int or body["schema_version"] != 1:
+                raise ValueError("Invalid mode or benchmark command fields")
+            if self.core.state != "IDLE" or self.core.active or self.core.b.active or self.orphaned:
+                raise AdmissionError("Finish or close production work before changing mode")
+            mode = self.modes.state
+            if action == "benchmark_start":
+                if mode != "benchmark":
+                    raise AdmissionError("Select Benchmark mode first")
+                self.modes.configuration(body)
+            elif action == "mode_benchmark" and (mode != "production" or not all(
+                client.link.fresh and client.link.heartbeat and not client.link.heartbeat["run_open"]
+                for client in (self.core.a, self.core.b.client)
+            )):
+                raise AdmissionError("Both stations must have fresh closed production scopes")
+            elif action == "mode_production" and mode not in ("benchmark", "fault") and (
+                mode != "production" or self.core.a.link.fresh
+            ):
+                raise AdmissionError("No benchmark mode to leave")
+            return
+        if self.modes and self.modes.state != "production":
+            raise AdmissionError("Production controls require verified Production mode")
         fields = {"batch_size", "production_time_ms", "inspection_time_ms", "N", "K"}
         allowed = common | (fields | {"queue_capacity", "full_policy"} if action == "start" else
                             {"batch_id"} | (fields if action == "configure" else set()))
@@ -253,7 +283,7 @@ class OperatorService:
             duration = max(body.get("production_time_ms", 0), body.get("inspection_time_ms", 0),
                            self.core.a.settings.production_time_ms if self.core.a.settings else 0,
                            self.core.b.client.settings.inspection_time_ms if self.core.b.client.settings else 0) / 1000
-            window = duration + 90 if action == "stop" else 65 if action in {"continue", "close_orphans"} else 35
+            window = duration + 90 if action == "stop" else 120 if action == "benchmark_start" else 65 if action in {"continue", "close_orphans"} else 35
             record["absolute_at"] = now + window
             record["ack"]["completion_window_ms"] = int(window * 1000)
             self.active = identifier
@@ -270,7 +300,14 @@ class OperatorService:
         try:
             await core.b.ledger.record("operator_received", {"gateway_id": self.gateway_id, "request": body, "action": action})
             async with asyncio.timeout_at(record["absolute_at"]):
-                if action == "start":
+                if action == "benchmark_start":
+                    run = await self.modes.benchmark(body)
+                    text = f"Benchmark completed. Evidence directory {run}"
+                elif action in ("mode_benchmark", "mode_production"):
+                    destination = action.removeprefix("mode_")
+                    await self.modes.switch(self, destination)
+                    text = f"ESP32 A confirmed {destination} mode"
+                elif action == "start":
                     await self._checkpoint(force=True)  # Preserve the prior batch before core maps reset.
                     # Configuration awaits mutate A/B contexts separately. Keep
                     # publishing the last coherent idle view until both confirm.
@@ -332,7 +369,7 @@ class OperatorService:
         except Exception as exc:
             self._start_view = None
             record["phase"], record["result"] = "unresolved", str(exc)
-            if core.b.batch_id and not (action in {"recover_a","recover_b"} and core.state=="IDLE"):
+            if action not in MODE_ACTIONS and core.b.batch_id and not (action in {"recover_a","recover_b"} and core.state=="IDLE"):
                 await core._hold("Operator " + action + " requires recovery: " + str(exc))
         finally:
             record["completed_at"] = asyncio.get_running_loop().time()
@@ -446,6 +483,11 @@ class OperatorService:
             "history_error": self.audit_error or self.history.error, "session_labels": dict(self.history.aliases),
             "gateway_display_id": self.history.label(self.gateway_id),
             "schema_version": 1, "type": "status", "simulation": self.simulation,
+            "inspection_protocol": self.inspection_protocol,
+            "mqtt_connected": self.mqtt_connected,
+            "mode": self.modes.state if self.modes else "production",
+            "mode_enabled": self.modes is not None,
+            "benchmark": self.modes.last if self.modes else None,
             "gateway_id": self.gateway_id, "status_seq": self.sequence, "state": state, "fault": fault,
             "settings": self.applied, "batch": {"id": b.batch_id, "display_id": self.history.batch_label(b.batch_id), "target": b.target, "outcome": outcome, "elapsed_ms": elapsed},
             "counts": {"produced": raw["produced"], "inspected": len(b.results), "passed": b.accepted,
@@ -464,6 +506,8 @@ class OperatorService:
         if self._start_view is not None:
             for key in ("state", "fault", "batch", "settings", "counts", "parts", "queue"):
                 view[key] = deepcopy(self._start_view[key])
+        if self.modes and self.modes.state != "production":
+            view["ready"] = False
         return view
 
     async def _tick(self):
@@ -493,10 +537,12 @@ class OperatorService:
                     self.auto_close = asyncio.create_task(self._finish_batch())
                 if now >= self._connect_after and not self.core.active and not self.core.b.active:
                     self._connect_after = now+2
-                    for client in (self.core.a, self.core.b.client):
-                        if not client.link.fresh:
-                            try: await asyncio.wait_for(client.connect(), 3)
-                            except Exception as exc: client.link.log("connect_error",{"error":str(exc)})
+                    async with self.station_access:
+                        if not self.modes or self.modes.state == "production":
+                            for client in (self.core.a, self.core.b.client):
+                                if not client.link.fresh:
+                                    try: await asyncio.wait_for(client.connect(), 3)
+                                    except Exception as exc: client.link.log("connect_error",{"error":str(exc)})
 
     async def _finish_batch(self):
         try:

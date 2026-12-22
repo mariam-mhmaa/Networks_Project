@@ -49,6 +49,7 @@ class SerialLink(Link):
                 except queue.Empty: payload=None
                 if payload is not None:
                     self.sequence+=1
+                    if self.sequence == 0xfffffffe: self.sequence += 1  # Integrated mode control reservation.
                     if self.sequence>4294967295: raise ProtocolError("ATR attempt sequence exhausted")
                     frame=slip_encode(encode_atr(0,self.sequence,payload))
                     if serial.write(frame)!=len(frame): raise OSError("partial serial frame write")

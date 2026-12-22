@@ -45,6 +45,17 @@ function renderControls(){
   const owns=status?.operator.controller_id===operatorId;
   const locked=!live||!owns||commandBusy||!!pending||!!status?.control_pending;
   const active=status?.batch.outcome==='active';
+  const mode=status?.mode||'production';
+  $('modePanel').hidden=!status?.mode_enabled;
+  $('modeStatus').textContent=`${mode} · Inspection ${status?.inspection_protocol||'tcp'} · Operator MQTT ${status?.mqtt_connected?'connected':'offline'}`;
+  $('selectProduction').disabled=locked||active||mode==='transition'||(mode==='production'&&status?.stations.production.connected);
+  $('selectBenchmark').disabled=locked||active||mode!=='production'||!status?.ready;
+  $('runBenchmark').disabled=locked||active||mode!=='benchmark';
+  const run=status?.benchmark, m=run?.metrics;
+  $('benchResult').textContent=run?`${run.profile} · ${run.state}${m?` · ${m.deadline_successes}/${m.scheduled} on time · p95 RTT ${m.rtt_p95_ms==null?'unavailable':m.rtt_p95_ms.toFixed(2)+' ms'}`:''}`:'No benchmark has run.';
+  const download=$('benchDownload');
+  download.hidden=!(m&&/^run-[a-f0-9]{24}$/.test(run.run));
+  if(!download.hidden)download.href=connection.base+`/api/benchmarks/${run.run}/summary.csv`;
   $('start').disabled=locked||status?.state!=='Idle'||!status?.ready||status?.orphaned;
   $('pause').disabled=locked||status?.state!=='Running';
   $('resume').disabled=locked||!status?.can_resume;
@@ -240,7 +251,9 @@ function command(name) {
     const cmd_id=`${name.toUpperCase()}-OP-${commandSession}-${String(commandCounters[name]).padStart(6,'0')}`;
     const body={schema_version:1,gateway_id:status.gateway_id,operator_id:operatorId,cmd_id};
     if(name==='start')Object.assign(body,readSettings(),{queue_capacity:Number($('queueCapacity').value),full_policy:$('fullPolicy').value});
-    else {body.batch_id=status.batch.id;if(name==='configure')Object.assign(body,readSettings());}
+    else if(name==='benchmark_start')Object.assign(body,{profile:$('benchProfile').value,
+      payload_size:Number($('benchSize').value),rate:Number($('benchRate').value),messages:Number($('benchCount').value)});
+    else if(!name.startsWith('mode_')){body.batch_id=status.batch.id;if(name==='configure')Object.assign(body,readSettings());}
     const record = {cmd_id, command: name, body, gateway_id: status.gateway_id, gateway_base: connection.base, phase: 'pending', issued_at: Date.now()};
     persist(record); message(`Sending ${name}…`); dispatch(record);
   } catch (error) { message(error.message, true); }
@@ -265,6 +278,9 @@ $('endBatch').onclick=()=>command('stop');
 $('recoverA').onclick=()=>command('recover_a');
 $('recoverB').onclick=()=>command('recover_b');
 $('closeOrphans').onclick=()=>command('close_orphans');
+$('selectProduction').onclick=()=>command('mode_production');
+$('selectBenchmark').onclick=()=>command('mode_benchmark');
+$('runBenchmark').onclick=()=>command('benchmark_start');
 $('retryCommand').onclick=()=>message('The original retry budget is fixed. Use Check command for read-only recovery.',true);
 $('checkCommand').onclick = checkPending;
 $('dismissCommand').onclick = () => {

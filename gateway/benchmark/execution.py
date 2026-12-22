@@ -1,5 +1,6 @@
 """Shared single-run execution for the CLI and campaign planner."""
 
+import asyncio
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -83,7 +84,7 @@ async def execute_run(config: RunConfig, options: TransportOptions, clock: Clock
         after = await sample(options.diagnostic_host, options.diagnostic_port)
         settings["diagnostics"] = {"host": options.diagnostic_host, "port": options.diagnostic_port,
                                    **compare_samples(before, after)}
-    export_run(result, output, adapter=adapter, settings=settings)
+    await asyncio.to_thread(export_run, result, output, adapter=adapter, settings=settings)
     return result
 
 
