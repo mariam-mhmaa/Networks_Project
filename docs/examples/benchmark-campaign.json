@@ -1,0 +1,13 @@
+{
+  "mode": "physical",
+  "first_test_id": 1000,
+  "stabilization_s": 0.2,
+  "transports": {
+    "usb-serial": {"serial_port": "COM5", "diagnostic_host": "192.168.4.2"},
+    "tcp": {"host": "192.168.4.2", "diagnostic_host": "192.168.4.2"},
+    "udp": {"host": "192.168.4.2", "diagnostic_host": "192.168.4.2"},
+    "mqtt-qos-0": {"host": "192.168.4.1", "diagnostic_host": "192.168.4.2"},
+    "mqtt-qos-1": {"host": "192.168.4.1", "diagnostic_host": "192.168.4.2"},
+    "modbus-tcp": {"host": "192.168.4.2", "diagnostic_host": "192.168.4.2"}
+  }
+}

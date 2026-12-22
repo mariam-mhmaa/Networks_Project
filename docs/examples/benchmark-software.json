@@ -1,0 +1,7 @@
+{
+  "mode": "software",
+  "payload_sizes": [16],
+  "rates": [10],
+  "repetitions": [1],
+  "message_count": 8
+}

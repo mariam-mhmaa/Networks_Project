@@ -25,7 +25,7 @@ class CliTests(unittest.TestCase):
             (["--profile", "usb-serial"], "--serial-port"),
             (["--profile", "udp"], "--host"),
             (["--profile", "tcp", "--host", "localhost", "--port", "5001"], "reserved"),
-            (["--profile", "mqtt-qos-0"], "support usb-serial, tcp and udp"),
+            (["--profile", "mqtt-qos-0"], "--host"),
             (["--profile", "udp", "--host", "localhost", "--messages", "4"], "physical pilot"),
         ]
         with tempfile.TemporaryDirectory() as temp:

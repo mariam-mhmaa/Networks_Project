@@ -2,39 +2,15 @@
 
 import argparse
 import asyncio
+from dataclasses import fields
+import json
 from pathlib import Path
 import sys
 
 from .config import Condition, Profile, RunConfig
-from .drivers.serial import SerialTransport
-from .drivers.tcp import TcpTransport
-from .drivers.udp import UdpTransport
-from .export import export_run
-from .mock import MockTransport, fault_replies, normal_replies
-from .runner import run_benchmark
+from .execution import TransportOptions, execute_run, run_errors
+from .faults import FaultPlan, demo_plan
 from .transport import LoopClock
-
-
-def _physical_driver(args: argparse.Namespace, profile: Profile, clock: LoopClock
-                     ) -> SerialTransport | TcpTransport | UdpTransport:
-    if profile is Profile.USB_SERIAL:
-        if not args.serial_port:
-            raise ValueError("USB serial requires --serial-port")
-        return SerialTransport(args.serial_port, clock, baud=args.baud,
-                               write_timeout_s=args.io_timeout, settle_s=args.serial_settle)
-    if profile not in (Profile.TCP, Profile.UDP):
-        raise ValueError("physical runs support usb-serial, tcp and udp")
-    if not args.host:
-        raise ValueError("network profiles require --host")
-    io = {"io_timeout_s": args.io_timeout, "buffer_bytes": args.socket_buffer}
-    if profile is Profile.TCP:
-        port = 5101 if args.port is None else args.port
-        if port == 5001:
-            raise ValueError("TCP port 5001 is reserved for Milestone 1 inspection")
-        return TcpTransport(args.host, port, clock, connect_timeout_s=args.connect_timeout,
-                            nodelay=args.tcp_profile == "nodelay", **io)
-    return UdpTransport(args.host, 5102 if args.port is None else args.port, clock,
-                        local_port=args.local_port, setup_timeout_s=args.connect_timeout, **io)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -50,20 +26,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repetition", type=int, default=1)
     parser.add_argument("--profile", choices=[p.value for p in Profile])
     parser.add_argument("--condition", choices=[c.value for c in Condition], default=Condition.NORMAL.value)
+    parser.add_argument("--fault-file", type=Path)
+    parser.add_argument("--stabilization", type=float, default=0)
     parser.add_argument("--messages", type=int, default=500)
     parser.add_argument("--deadline", type=float, default=0.25)
     parser.add_argument("--observation-window", type=float, default=0.25)
     parser.add_argument("--max-outstanding", type=int, default=32)
-    parser.add_argument("--serial-port", help="exclusive COM or tty device for ESP32 A")
-    parser.add_argument("--baud", type=int, default=115200)
-    parser.add_argument("--serial-settle", type=float, default=1.0)
-    parser.add_argument("--host", help="ESP32 A IPv4 address or hostname")
-    parser.add_argument("--port", type=int, help="remote port, default TCP 5101 or UDP 5102")
-    parser.add_argument("--local-port", type=int, default=0, help="UDP source port, default ephemeral")
-    parser.add_argument("--connect-timeout", type=float, default=3.0)
-    parser.add_argument("--io-timeout", type=float, default=1.0)
-    parser.add_argument("--socket-buffer", type=int, default=8192)
-    parser.add_argument("--tcp-profile", choices=("nodelay", "nagle"), default="nodelay")
+    defaults = TransportOptions()
+    for item in fields(defaults):
+        value = getattr(defaults, item.name)
+        kind = (int if item.name == "port" else str) if value is None else type(value)
+        parser.add_argument("--" + item.name.replace("_", "-"), default=value, type=kind)
     args = parser.parse_args(argv)
     try:
         if args.physical and args.profile is None:
@@ -76,26 +49,21 @@ def main(argv: list[str] | None = None) -> int:
             post_send_window_s=args.observation_window, max_outstanding=args.max_outstanding,
             software=args.software, pilot=args.pilot,
         )
-        if args.output.exists():
-            parser.error("output directory already exists")
-        clock = LoopClock()
-        if args.software:
-            controlled = config.condition == Condition.CONTROLLED_FAULT
-            transport = MockTransport(clock, fault_replies if controlled else normal_replies)
-            adapter = "mock-controlled-v1" if controlled else "mock-normal-v1"
-        else:
-            transport = _physical_driver(args, config.profile, clock)
-            adapter = config.profile.value
-        result = asyncio.run(run_benchmark(config, transport, clock))
-        settings = {} if args.software else transport.settings()
-        export_run(result, args.output, adapter=adapter, settings=settings)
-    except (ValueError, OSError) as exc:
+        plan = None
+        if args.fault_file is not None:
+            plan = FaultPlan(**json.loads(args.fault_file.read_text(encoding="utf-8")))
+        elif config.condition is Condition.CONTROLLED_FAULT:
+            plan = demo_plan(config.message_count)
+        options = TransportOptions(**{item.name: getattr(args, item.name) for item in fields(defaults)})
+        result = asyncio.run(execute_run(config, options, LoopClock(), args.output,
+                                         fault_plan=plan, stabilization_s=args.stabilization))
+    except (ValueError, TypeError, OSError) as exc:
         parser.error(str(exc))
     label = "Software-only" if args.software else ("Physical pilot" if args.pilot else "Physical")
     print(f"{label} benchmark exported to {args.output}")
-    failures = [event.detail for event in result.events if event.kind == "transport_error"]
+    failures = run_errors(result)
     if failures:
-        print(f"{len(failures)} transport errors. First error: {failures[0]}", file=sys.stderr)
+        print(f"{len(failures)} benchmark errors. First error is {failures[0]}", file=sys.stderr)
     return int(bool(failures))
 
 
