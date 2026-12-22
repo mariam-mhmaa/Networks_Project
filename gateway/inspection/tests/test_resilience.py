@@ -3,7 +3,7 @@
 import copy
 import unittest
 
-from gateway.inspection.resilience import assess
+from gateway.inspection.resilience import assess, provenance
 
 
 class RebootAssessmentTests(unittest.TestCase):
@@ -46,6 +46,27 @@ class RebootAssessmentTests(unittest.TestCase):
         report["scenario"] = "idle-reboot"
         report.pop("original_outcome")
         self.assertTrue(assess(report)["passed"])
+
+
+class ProvenanceTests(unittest.TestCase):
+    def test_unavailable_git_metadata_does_not_abort_measurement_export(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        import subprocess
+        with patch("gateway.inspection.resilience.subprocess.check_output",
+                   side_effect=subprocess.CalledProcessError(128, ["git"])):
+            result = provenance(Path("test-checkout"))
+        self.assertIsNone(result["gateway_commit"])
+        self.assertIn("provenance_warning", result)
+
+    def test_exact_repository_trust_does_not_change_global_git_configuration(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        with patch("gateway.inspection.resilience.subprocess.check_output", side_effect=["abc\n", ""] ) as call:
+            self.assertEqual(provenance(Path("test-checkout"))["gateway_commit"], "abc")
+        command = call.call_args_list[0].args[0]
+        self.assertIn("safe.directory=test-checkout", command)
+        self.assertNotIn("--global", command)
 
 
 class StaleCompletionTests(unittest.IsolatedAsyncioTestCase):

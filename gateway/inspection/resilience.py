@@ -44,6 +44,17 @@ def assess(report):
             "scope": "standalone physical reboot; no ESP32 A or operator validation"}
 
 
+def provenance(repository):
+    git = ["git", "-c", f"safe.directory={repository.as_posix()}", "-C", str(repository)]
+    try:
+        return {"gateway_commit": subprocess.check_output(
+                    [*git, "rev-parse", "HEAD"], text=True, stderr=subprocess.PIPE).strip(),
+                "gateway_worktree_dirty": bool(subprocess.check_output(
+                    [*git, "status", "--porcelain"], text=True, stderr=subprocess.PIPE).strip())}
+    except (OSError, subprocess.CalledProcessError) as exc:
+        return {"gateway_commit": None, "provenance_warning": str(exc)}
+
+
 async def wait_ready(client, timeout):
     deadline = time.monotonic() + timeout
     last = None
@@ -169,6 +180,8 @@ async def experiment(args, emit):
         if fresh:
             await fresh.close()
     report["assessment"] = assess(report)
+    report["original_job_disposition"] = (report.get("original_outcome", {}).get("state", "UNRESOLVED")
+                                          if args.scenario == "accepted-reboot" else "NOT_SUBMITTED")
     return report
 
 
@@ -245,15 +258,7 @@ def main():
         report = asyncio.run(experiment(args, emit))
         report["recorded_utc"] = datetime.now(timezone.utc).isoformat()
         repository = Path(__file__).resolve().parents[2]
-        git = ["git", "-c", f"safe.directory={repository.as_posix()}", "-C", str(repository)]
-        try:
-            report["gateway_commit"] = subprocess.check_output(
-                [*git, "rev-parse", "HEAD"], text=True, stderr=subprocess.PIPE).strip()
-            report["gateway_worktree_dirty"] = bool(subprocess.check_output(
-                [*git, "status", "--porcelain"], text=True, stderr=subprocess.PIPE).strip())
-        except (OSError, subprocess.CalledProcessError) as exc:
-            report["gateway_commit"] = None
-            report["provenance_warning"] = str(exc)
+        report.update(provenance(repository))
         report["fixture_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         report["serial_port"] = args.serial_port
         report["capture_requested"] = bool(args.dumpcap)
