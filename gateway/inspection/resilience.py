@@ -5,6 +5,7 @@ import asyncio
 import csv
 from dataclasses import asdict
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -243,10 +244,17 @@ def main():
                 raise RuntimeError("packet capture failed; inspect capture.log")
         report = asyncio.run(experiment(args, emit))
         report["recorded_utc"] = datetime.now(timezone.utc).isoformat()
-        report["gateway_commit"] = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], text=True).strip()
-        report["gateway_worktree_dirty"] = bool(subprocess.check_output(
-            ["git", "status", "--porcelain"], text=True).strip())
+        repository = Path(__file__).resolve().parents[2]
+        git = ["git", "-c", f"safe.directory={repository.as_posix()}", "-C", str(repository)]
+        try:
+            report["gateway_commit"] = subprocess.check_output(
+                [*git, "rev-parse", "HEAD"], text=True, stderr=subprocess.PIPE).strip()
+            report["gateway_worktree_dirty"] = bool(subprocess.check_output(
+                [*git, "status", "--porcelain"], text=True, stderr=subprocess.PIPE).strip())
+        except (OSError, subprocess.CalledProcessError) as exc:
+            report["gateway_commit"] = None
+            report["provenance_warning"] = str(exc)
+        report["fixture_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         report["serial_port"] = args.serial_port
         report["capture_requested"] = bool(args.dumpcap)
         (args.output / "resilience.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
