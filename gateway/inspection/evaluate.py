@@ -343,6 +343,15 @@ def export_analysis(paths, reports, output):
 
     fig, ax = plt.subplots(figsize=(max(7, .7 * len(rows)), 4.5))
     ax.bar(range(len(rows)), [row["completion_rate_percent"] for row in rows])
+    failed_fault_checks = [index for index, row in enumerate(rows)
+                           if row["condition"] == "fault" and
+                           (row["duplicate_verified"] is False or
+                            row["logical_recovery_verified"] is False)]
+    if failed_fault_checks:
+        ax.scatter(failed_fault_checks, [101] * len(failed_fault_checks),
+                   color="crimson", marker="x", s=65, linewidths=2,
+                   label="Fault check failed")
+        ax.legend(loc="lower left")
     ax.set_xticks(range(len(rows)), [row["run"] for row in rows], rotation=60, ha="right")
     ax.set_ylabel("Completed / requested (%)")
     ax.set_ylim(0, 105)

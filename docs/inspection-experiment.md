@@ -4,6 +4,8 @@ This runbook concerns **actual inspection jobs** on ESP32 B, not the six-profile
 ATR campaign on ESP32 A. Software fixtures and firmware builds are preparation;
 only on-wire runs with B support a carrier recommendation. Keep custom TCP,
 MQTT QoS 1 and Modbus TCP implementations in the repository as baselines.
+The December 2026 physical comparison and its remaining integration boundary
+are recorded in [the inspection results](inspection-physical-results.md).
 
 ## What is being compared
 
@@ -195,6 +197,19 @@ evaluator's `send_application_bytes` and `receive_application_bytes` count
 unframed JSON only and cannot stand in for network overhead. For MQTT,
 distinguish gateway↔broker and broker↔B traffic, and document any visibility
 gap if the capture interface misses a leg.
+
+The capture helper reads original PCAPNG with TShark and writes one row per
+run, traffic direction and capture interface. Pass the actual station/gateway
+IPs and the locally installed TShark path:
+
+```powershell
+python -B -m gateway.inspection.capture_overhead inspection-output/tcp-normal-01 inspection-output/mqtt-normal-01 inspection-output/modbus-normal-01 --station-ip 172.20.10.3 --gateway-ip 172.20.10.11 --tshark D:\Wireshark\tshark.exe --output inspection-output/overhead-example.csv
+```
+
+The helper counts captured IPv4 traffic on the relevant port, including
+setup, ACKs, retransmissions, heartbeats and polling. MQTT's gateway/broker
+loopback leg must be captured separately from its Wi-Fi leg; the helper reports
+both.
 
 Capture B serial `resource heap_free`, `heap_min`, `heap_largest` and
 `inspection_stack_min_bytes` during a full run. Compare the minimum free heap,
