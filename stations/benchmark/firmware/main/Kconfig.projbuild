@@ -1,0 +1,35 @@
+menu "Benchmark A"
+    config BENCHMARK_UART_BAUD
+        int "UART0 benchmark baud rate"
+        range 1200 1000000
+        default 115200
+
+    config BENCHMARK_WIFI
+        bool "Enable IPv4 Wi-Fi benchmark services"
+        default n
+
+    if BENCHMARK_WIFI
+        config BENCHMARK_WIFI_SSID
+            string "WPA2 hotspot SSID"
+            default ""
+
+        config BENCHMARK_WIFI_PASSWORD
+            string "WPA2 hotspot password"
+            default ""
+
+        config BENCHMARK_TCP_PORT
+            int "TCP benchmark port"
+            range 1024 65535
+            default 5101
+
+        config BENCHMARK_TCP_IO_MS
+            int "TCP partial frame and send timeout (milliseconds)"
+            range 50 10000
+            default 1000
+
+        config BENCHMARK_UDP_PORT
+            int "UDP benchmark port"
+            range 1024 65535
+            default 5102
+    endif
+endmenu
