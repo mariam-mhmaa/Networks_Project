@@ -101,4 +101,8 @@ void benchmark_start_network(void)
                     ? ESP_OK : ESP_ERR_NO_MEM);
     ESP_ERROR_CHECK(xTaskCreate(benchmark_udp_task, "benchmark_udp", 4096, NULL, 5, NULL) == pdPASS
                     ? ESP_OK : ESP_ERR_NO_MEM);
+#ifdef CONFIG_BENCHMARK_MQTT
+    ESP_ERROR_CHECK(xTaskCreate(benchmark_mqtt_task, "benchmark_mqtt", 6144, NULL, 5, NULL) == pdPASS
+                    ? ESP_OK : ESP_ERR_NO_MEM);
+#endif
 }

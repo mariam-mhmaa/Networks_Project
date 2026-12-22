@@ -9,6 +9,29 @@ menu "Benchmark A"
         default n
 
     if BENCHMARK_WIFI
+        config BENCHMARK_MQTT
+            bool "Enable MQTT benchmark responder"
+            default n
+
+        if BENCHMARK_MQTT
+            config BENCHMARK_MQTT_HOST
+                string "MQTT broker IPv4 address"
+                default ""
+            config BENCHMARK_MQTT_PORT
+                int "MQTT broker port"
+                range 1 65535
+                default 1883
+            config BENCHMARK_MQTT_DEVICE
+                string "Benchmark device topic segment"
+                default "a"
+            config BENCHMARK_MQTT_USER
+                string "MQTT username (optional)"
+                default ""
+            config BENCHMARK_MQTT_PASSWORD
+                string "MQTT password (optional)"
+                default ""
+        endif
+
         config BENCHMARK_WIFI_SSID
             string "WPA2 hotspot SSID"
             default ""

@@ -8,7 +8,7 @@ from typing import Literal, Protocol
 
 @dataclass(frozen=True)
 class LinkNotice:
-    kind: Literal["interrupted", "reconnected"]
+    kind: Literal["interrupted", "reconnected", "diagnostic"]
     detail: str = ""
 
 
