@@ -5,6 +5,7 @@ No ESP32, flash, radio, A station, or operator UI is simulated as hardware proof
 import asyncio
 from dataclasses import replace
 import json
+import os
 from pathlib import Path
 import subprocess
 import struct
@@ -37,12 +38,14 @@ class ApplicationTests(unittest.IsolatedAsyncioTestCase):
                 "/D_CRT_SECURE_NO_WARNINGS", "/DCJSON_NESTING_LIMIT=8",
                 "/DCJSON_HIDE_SYMBOLS", "/I" + str(ROOT / "main"),
                 *map(str, files), "/Fe" + str(cls.exe), "/link", "ws2_32.lib", "bcrypt.lib"]
-        vcvars = r"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
+        vcvars = Path(os.environ.get("B_VCVARS64", r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"))
+        if not vcvars.is_file():
+            raise RuntimeError("Native B application verification needs MSVC; set B_VCVARS64")
         (build / "compile.cmd").write_text(
             f'@echo off\ncall "{vcvars}" >nul\nif errorlevel 1 exit /b 1\n' +
             subprocess.list2cmdline(args) + "\nexit /b %errorlevel%\n", encoding="utf-8")
-        result = subprocess.run(["cmd.exe", "/d", "/c", "compile.cmd"], cwd=build,
-                                capture_output=True, text=True, timeout=90)
+        result = subprocess.run(["cmd.exe", "/d", "/c", str(build / "compile.cmd")], cwd=build,
+                                capture_output=True, text=True, timeout=240)
         if result.returncode:
             raise RuntimeError(result.stdout + result.stderr)
 

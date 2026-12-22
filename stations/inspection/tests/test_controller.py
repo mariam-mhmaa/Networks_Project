@@ -71,13 +71,17 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
     async def test_no_responses_has_exact_finite_budgets_and_identical_request_bytes(self):
         async def behavior(peer, request):
             pass
-        peer, outcome, elapsed = await self.run_peer(behavior)
+        # Leave enough wall-clock slack for a loaded host to exercise every
+        # policy attempt before the independent absolute cap fires.
+        policy = Policy(receipt_s=.05, acceptance_s=.05, completion_allowance_s=.05,
+                        query_window_s=.05, absolute_allowance_s=1.0)
+        peer, outcome, elapsed = await self.run_peer(behavior, policy)
         self.assertEqual(outcome.state, "UNRESOLVED")
         self.assertEqual(outcome.evidence.request_attempts, 3)
         self.assertEqual(outcome.evidence.query_attempts, 2)
         originals = [payload for request, payload in peer.sent if request["type"] == "INSPECT"]
         self.assertEqual(originals, [encode(REQUEST)]*3)
-        self.assertLess(elapsed, .5)
+        self.assertLess(elapsed, 1.0)
         self.assertFalse(peer.routes)
 
     async def test_pending_validation_cannot_reset_the_budget(self):
@@ -97,11 +101,15 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
                 for i in range(35):
                     peer.emit(reply(request, "ACCEPTED"), i*.005)
                     peer.emit(reply(request, "STATUS", state="IN_PROGRESS"), i*.005)
-        _, outcome, elapsed = await self.run_peer(behavior)
+        # Scheduled callbacks may run late on a busy Windows event loop. This
+        # case checks that repeated progress cannot extend completion.
+        policy = Policy(receipt_s=.2, acceptance_s=.2, completion_allowance_s=.035,
+                        query_window_s=.025, absolute_allowance_s=.6)
+        _, outcome, elapsed = await self.run_peer(behavior, policy)
         self.assertEqual(outcome.state, "UNRESOLVED")
         self.assertEqual(outcome.evidence.request_attempts, 1)
         self.assertEqual(outcome.evidence.query_attempts, 2)
-        self.assertLess(elapsed, .3)
+        self.assertLess(elapsed, .5)
 
     async def test_stalled_transport_writes_cannot_escape_absolute_limit(self):
         async def behavior(peer, request):

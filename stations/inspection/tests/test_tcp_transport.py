@@ -41,7 +41,7 @@ def read_frame(sock):
 class TransportTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        script = Path(os.environ.get("B_VCVARS64", r"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"))
+        script = Path(os.environ.get("B_VCVARS64", r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"))
         if not script.is_file():
             raise RuntimeError("Native transport verification needs MSVC; set B_VCVARS64")
         cls.scratch = tempfile.TemporaryDirectory(prefix="mct431-b-tcp-")
@@ -53,8 +53,8 @@ class TransportTests(unittest.TestCase):
                 "/Fe" + str(cls.exe), "/link", "ws2_32.lib"]
         command = f'@echo off\ncall "{script}" >nul\nif errorlevel 1 exit /b 1\n' + subprocess.list2cmdline(args) + '\nexit /b %errorlevel%\n'
         (Path(cls.scratch.name) / "compile.cmd").write_text(command, encoding="utf-8")
-        build = subprocess.run(["cmd.exe", "/d", "/c", "compile.cmd"], cwd=cls.scratch.name,
-                               capture_output=True, text=True, timeout=60)
+        build = subprocess.run(["cmd.exe", "/d", "/c", str(Path(cls.scratch.name) / "compile.cmd")], cwd=cls.scratch.name,
+                               capture_output=True, text=True, timeout=180)
         if build.returncode:
             raise RuntimeError(build.stdout + build.stderr)
 
