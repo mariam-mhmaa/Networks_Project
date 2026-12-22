@@ -1,5 +1,10 @@
 # System integration handover and Codex prompt
 
+Follow-up: use the [executable joint acceptance checklist](inspection-integration-checklist.md)
+and [inspection readiness record](inspection-integration-readiness.md) for the
+current physical reboot results, configuration and remaining gates. The prompt
+below is the earlier analysis-only handover; it is preserved for context.
+
 Copy the prompt below into Codex in the teammate's repository checkout.
 
 ---

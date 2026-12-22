@@ -143,9 +143,16 @@ def build(args):
     repo = Path(__file__).resolve().parents[2]
     for name in ("inspection-physical-results.md", "inspection-carriers.md", "inspection-experiment.md",
                  "inspection-verification.md", "inspection-integration-readiness.md",
-                 "inspection-integration-checklist.md", "system-integration-handover.md"):
+                 "inspection-integration-checklist.md", "system-integration-handover.md",
+                 "production-integration.md", "milestone2-requirements.md", "architecture.md",
+                 "station-protocol.md", "operator-protocol.md", "contributions.md"):
         if (repo / "docs" / name).exists():
             shutil.copy2(repo / "docs" / name, docs / name)
+    shutil.copy2(repo / "requirements.txt", share / "requirements.txt")
+    examples = docs / "examples"
+    examples.mkdir()
+    for name in ("mosquitto-production.conf", "mosquitto-production.acl"):
+        shutil.copy2(repo / "docs/examples" / name, examples / name)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -163,6 +170,12 @@ def build(args):
     plt.close(fig)
     if args.annotations and args.annotations.exists():
         shutil.copytree(args.annotations, share / "annotated-packets")
+    if args.software and args.software.exists():
+        (share / "software").mkdir()
+        for path in args.software.iterdir():
+            if path.is_file() and path.suffix in {".md", ".log", ".json"}:
+                (share / "software" / path.name).write_text(
+                    redact(path.read_text(errors="replace"), source), encoding="utf-8")
     (share / "README.md").write_text(
         "# Inspection evidence handover\n\n144 matched timed jobs / 18 runs; 152 timed jobs / 19 runs including "
         "tcp-fault-03, which missed its recovery criterion. Configuration and new resilience jobs are separate.\n\n"
@@ -194,6 +207,7 @@ def main():
     parser.add_argument("--private-backup", type=Path, required=True)
     parser.add_argument("--resilience", type=Path)
     parser.add_argument("--annotations", type=Path)
+    parser.add_argument("--software", type=Path)
     build(parser.parse_args())
 
 

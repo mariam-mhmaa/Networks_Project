@@ -1,5 +1,11 @@
 # Inspection migration verification record
 
+This is the earlier software-stage record. Later physical and configuration
+checks are in [inspection-physical-results.md](inspection-physical-results.md).
+The latest regression totals, physical reboot follow-up and integration gates
+are in [inspection-integration-readiness.md](inspection-integration-readiness.md).
+Earlier pending statements below describe the date/stage at which they were written.
+
 Date: 2026-12-22. Starting commit:
 `376df13370d8f9c1081b8936aeb52d77695a2b39` on
 `origin/milestone2/production-integration`. Work branch:
