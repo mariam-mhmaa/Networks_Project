@@ -4,7 +4,8 @@
   "a": {
     "serial_port": null,
     "ip": null,
-    "integrated_image_sha256": null,
+    "expected_integrated_image_sha256": "d70719de7bdae56809d7211612eb96aa9cfc1ac9668c2b56086fde13d5a067ea",
+    "uart_baud": 115200,
     "mode": "production"
   },
   "b": {
@@ -17,18 +18,24 @@
   "gateway": {
     "listen_ip": null,
     "http_port": 8080,
-    "python": ".venv/Scripts/python.exe"
+    "python": ".venv/Scripts/python.exe",
+    "state_file": "02-gateway/production.sqlite3",
+    "serial_trace": "02-gateway/a-serial.jsonl",
+    "log_file": "02-gateway/gateway.log"
   },
   "operator_mqtt": {
     "host": null,
     "port": 1883,
     "username_environment": "MCT431_OPERATOR_GATEWAY_USERNAME",
-    "password_environment": "MCT431_OPERATOR_GATEWAY_PASSWORD"
+    "password_environment": "MCT431_OPERATOR_GATEWAY_PASSWORD",
+    "private_broker_config": null
   },
   "benchmark": {
     "broker_host": null,
     "broker_port": 1884,
-    "station_host": null
+    "station_host": null,
+    "private_broker_config": null,
+    "output_dir": "03-benchmark"
   },
   "capture": {
     "wifi_interface": null,

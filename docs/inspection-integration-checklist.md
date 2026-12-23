@@ -16,12 +16,9 @@ and final report. No branch merge is authorized by this checklist.
 
 1. Finish or explicitly close any old run and stop all gateway/evaluator/serial
    monitor processes. Do not delete the production database to clear a fault.
-2. Record both branch heads and their merge base. The reviewed inspection and
-   physical-validation branches share `376df13370d8f9c1081b8936aeb52d77695a2b39`.
-   Recheck after the other member finishes the ATR measurement audit. Do not
-   overwrite their MQTT/Modbus benchmark changes. Review dependencies in
-   `gateway/mqtt_session.py`, shared station code and operator clients before
-   any later authorized integration merge.
+2. Record the synchronized `milestone2/system-integration` checkpoint and the
+   two member checkpoints. The member branches share
+   `376df13370d8f9c1081b8936aeb52d77695a2b39`.
 3. Identify A and B individually. Recheck COM ports and hotspot leases. Do not
    use B's port as A's serial production connection. Keep the operator and
    gateway online while faulting B only.
@@ -31,18 +28,12 @@ and final report. No branch merge is authorized by this checklist.
    `4a51c580077b3a424165769fa146cebcd014f38bb1ff4b4bf623776b1f8adfea`.
    Verify the flashed image/provenance; a local BIN hash alone does not read back
    the running image. Do not include BIN/sdkconfig files in the shared package.
-5. Use Python 3.11 and the pinned root requirements. Native B fixtures use
-   Visual Studio 2022 Build Tools, C/C++ tools and a Windows SDK:
-   `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat`.
-   Set `B_VCVARS64` to an alternative installed path. The application/TCP/mailbox
-   fixture creates an absolute temporary compile.cmd, calls vcvars64 and runs
-   cl; the application/TCP harnesses link ws2_32.lib and bcrypt.lib.
-6. The A native launcher `stations/production/tests/test_integrated.py` still
-   hard-codes a Visual Studio Community vcvars path and invokes relative
-   compile.cmd. The full operator test suite imports it. Coordinate its repair
-   with the A/integration owner; B_VCVARS64 does not fix that A launcher.
-7. Run the two inspection suites and the integration owner's relevant checks.
-   Passing B native fixtures does not imply the A/operator suites passed.
+5. Use Python 3.11 and the pinned root requirements. The native A, B application,
+   TCP transport and mailbox tests use the shared x64 MSVC helper. It accepts
+   an initialized x64 developer prompt or discovers the installed compiler
+   with `vswhere`. Set `A_VCVARS64` or `B_VCVARS64` for a custom installed path.
+6. Run the merged operator, production, inspection and benchmark software
+   suites before the joint session. Keep their software evidence separately.
 
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -s gateway/inspection/tests -p 'test_*.py'
@@ -69,16 +60,10 @@ are already in the flashed image. Obtain hotspot settings privately.
 
 ## Start the complete system
 
-Run from the integration checkout after the correct branch contents have been
-agreed. Replace all placeholders using live discovery, not historical values.
-Choose a new RUN_DIR for each attempt. Retain the same database during that
-attempt, including gateway restart recovery tests.
-
-```powershell
-$runDir = 'inspection-output/integration-01'
-New-Item -ItemType Directory -Path $runDir -ErrorAction Stop | Out-Null
-.\.venv\Scripts\python.exe -B -m gateway.operator <A_COM> <B_IP> --inspection-protocol tcp --inspection-port 5001 --host <GATEWAY_IP> --operator-mqtt-host <BROKER_IP> --benchmark-output "$runDir/benchmark" --benchmark-station-host <A_IP> --benchmark-broker-host <BENCHMARK_BROKER_IP> --benchmark-broker-port 1884 --state-file "$runDir/production.sqlite3" --serial-trace "$runDir/a-serial.jsonl" 2>&1 | Tee-Object "$runDir/gateway.log"
-```
+Use [system integration preflight](system-integration-preflight.md) to generate
+a new attempt directory, discover the live endpoints and launch both brokers
+and the gateway. Retain the same database throughout an attempt, including its
+gateway restart recovery tests.
 
 Open `http://<GATEWAY_IP>:8080/` on the operator PC. Require a fresh operator
 lease, A/B readiness, no open old scopes and Idle before starting. Record B's
@@ -103,7 +88,7 @@ Mode/benchmark pilot evidence needs the A owner's relevant benchmark ports.
 | J07 | Integration owner exercises stale gateway command and stale B boot/run/batch/job result evidence in fixtures. If exercised physically, use a controlled integration harness. | Stale input cannot complete a current operation or trigger new work; previous confirmed outcome retained; uncertainty enters safe accounting. Never corrupt the live capture or manufacture a packet as physical evidence. | Rejection log and fixture report clearly labelled software/physical. |
 | J08 | While running a slow batch, close the controlling browser/client, leaving the LAN up; wait past configured lease (default 5 s). Reconnect. | New dispatch pauses after lease expiry; accepted work remains owned; reconnection synchronizes status without automatic Resume. Explicit Resume continues same batch only when safe. | Time-correlated lease/status log, pause screenshot, command/result and batch accounting. |
 | J09 | With both members ready, reset B once while idle, then in a separate long accepted inspection. | Changed B boot detected, no automatic replay into new boot, interrupted job unresolved unless genuinely completed before reset; use explicit Recover B and close old batch as required. Then a new correctly configured batch succeeds. | Before/after boot, accepted timestamp, raw serial reset, original job disposition, recovery actions, fresh batch report. |
-| J10 | Disconnect only B from Wi-Fi while idle and after acceptance, restoring it without resetting B or disrupting operator/gateway. | Same B boot, gateway detects stale/disconnected station and safely gates work; matching old work can be recovered with bounded QUERY or remains explicitly unresolved. No duplicate execution. Fresh work succeeds after explicit reconciliation/readiness. | B Wi-Fi disconnection/reassociation logs, connection timings, scope IDs, execution counters. BLOCKED on current iPhone setup: isolated B disconnect is unavailable. |
+| J10 | Disconnect only B from Wi-Fi while idle and after acceptance, restoring it without resetting B or disrupting operator/gateway. | Same B boot, gateway detects stale/disconnected station and safely gates work; matching old work can be recovered with bounded QUERY or remains explicitly unresolved. No duplicate execution. Fresh work succeeds after explicit reconciliation/readiness. | B Wi-Fi disconnection/reassociation logs, connection timings, scope IDs, execution counters. The standalone iPhone setup could not isolate B. Confirm the joint AP can before attempting this row. |
 | J11 | While a batch is active request Benchmark; later finish/close scopes, enter Benchmark, run a small already-supported pilot, return to Production and start a fresh batch. | Busy switch refused; production refused in Benchmark; no concurrent UART ownership; mode transition confirms fresh A boot/mode; Production readiness restored before new batch. Do not repeat the full ATR campaign. | Mode screenshots, A serial trace, transition/control results, pilot manifest, fresh batch report. |
 | J12 | Exercise operator MQTT valid, malformed, wrong-credential and unauthorized-topic commands with the operator owner. | Authorized controls have receipt/acceptance/result; malformed input logged/rejected; broker denies unauthorized role before execution; existing HTTP/WebSocket still work. | Redacted extracts, gateway rejection log, broker denial log, unchanged production counters. |
 

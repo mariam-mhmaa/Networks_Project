@@ -1,3 +1,5 @@
+import csv
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -15,11 +17,17 @@ class PreparationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             output = Path(scratch) / "attempt"
             prepare(output, checklist)
-            import csv
             with (output / "acceptance-record.csv").open(newline="") as stream:
                 records = list(csv.DictReader(stream))
             self.assertEqual(len(records), 12)
             self.assertTrue(all(row["status"] == "NOT RUN" for row in records))
+            config = json.loads((output / "00-configuration/integration.template.json").read_text())
+            self.assertEqual((config["b"]["carrier"], config["b"]["port"]), ("tcp", 5001))
+            self.assertEqual((config["operator_mqtt"]["port"], config["benchmark"]["broker_port"]), (1883, 1884))
+            self.assertIsNone(config["a"]["serial_port"])
+            self.assertIsNone(config["b"]["ip"])
+            self.assertTrue((output / config["gateway"]["state_file"]).parent.is_dir())
+            self.assertTrue((output / config["benchmark"]["output_dir"]).is_dir())
             with self.assertRaises(FileExistsError):
                 prepare(output, checklist)
 
