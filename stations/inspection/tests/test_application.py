@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT.parents[1]))
 from gateway.inspection.client import BClient, Settings
 from gateway.inspection.controller import Policy
 from gateway.inspection.coordinator import GatewayFault, InspectionGateway
+from gateway.inspection.evaluate import check_commands
 from gateway.inspection.wire import encode, receive, ProtocolError
 from tools.native_msvc import compile_fixture
 
@@ -38,7 +39,7 @@ class ApplicationTests(unittest.IsolatedAsyncioTestCase):
                 "/D_CRT_SECURE_NO_WARNINGS", "/DCJSON_NESTING_LIMIT=8",
                 "/DCJSON_HIDE_SYMBOLS", "/I" + str(ROOT / "main"),
                 *map(str, files), "/Fe" + str(cls.exe), "/link", "ws2_32.lib", "bcrypt.lib"]
-        compile_fixture(build, args, override="B_VCVARS64")
+        compile_fixture(build, args, override="B_VCVARS64", timeout=240)
 
     async def asyncSetUp(self):
         self.processes, self.clients, self.gateways, self.writers = [], [], [], []
@@ -99,6 +100,15 @@ class ApplicationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(outcome.evidence.received_observed_at)
         self.assertIsNotNone(outcome.evidence.accepted_observed_at)
         self.assertIsNotNone(outcome.evidence.completed_observed_at)
+
+    async def test_evaluator_configuration_checks_against_native_b(self):
+        port = self.host()
+        client = BClient("127.0.0.1", port, policy=FAST)
+        report = await check_commands(client, Settings(20, 3, -1))
+        self.assertEqual(report["setup"]["state"], "COMPLETED")
+        self.assertEqual(report["closure"]["state"], "COMPLETED")
+        self.assertEqual(len(report["jobs"]), 2)
+        self.assertEqual([item["name"] for item in report["checks"] if not item["passed"]], [])
 
     async def test_both_acknowledgements_lost_execution_and_completion_continue(self):
         client, _ = await self.client("--drop-receipt", "--drop-acceptance")

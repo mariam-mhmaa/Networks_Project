@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "status": "TEMPLATE_NOT_READY",
+  "a": {
+    "serial_port": null,
+    "ip": null,
+    "integrated_image_sha256": null,
+    "mode": "production"
+  },
+  "b": {
+    "serial_port_for_logging": null,
+    "ip": null,
+    "carrier": "tcp",
+    "port": 5001,
+    "expected_image_sha256": "4a51c580077b3a424165769fa146cebcd014f38bb1ff4b4bf623776b1f8adfea"
+  },
+  "gateway": {
+    "listen_ip": null,
+    "http_port": 8080,
+    "python": ".venv/Scripts/python.exe"
+  },
+  "operator_mqtt": {
+    "host": null,
+    "port": 1883,
+    "username_environment": "MCT431_OPERATOR_GATEWAY_USERNAME",
+    "password_environment": "MCT431_OPERATOR_GATEWAY_PASSWORD"
+  },
+  "benchmark": {
+    "broker_host": null,
+    "broker_port": 1884,
+    "station_host": null
+  },
+  "capture": {
+    "wifi_interface": null,
+    "operator_mqtt_requires_redaction": true
+  },
+  "j01": {
+    "batch_size": 6,
+    "production_time_ms": 100,
+    "inspection_time_ms": 250,
+    "N": 3,
+    "K": -1,
+    "queue_capacity": 1,
+    "full_policy": "block"
+  },
+  "j02": {
+    "batch_size": 6,
+    "production_time_ms": 250,
+    "inspection_time_ms": 100,
+    "N": 3,
+    "K": -1,
+    "queue_capacity": 1,
+    "full_policy": "block"
+  }
+}

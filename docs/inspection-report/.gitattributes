@@ -1,0 +1,2 @@
+# Preserve PDF byte offsets and disable inherited text-diff conversion.
+*.pdf binary

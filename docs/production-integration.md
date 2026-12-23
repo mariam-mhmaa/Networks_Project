@@ -88,6 +88,10 @@ For CLI benchmark pilots or the full campaign, select Benchmark in the UI and st
 
 To compare actual inspection, close any B run and stop the production gateway so the comparison tool owns B. Use a distinct output directory each time and reconfigure B for the named carrier. Repeat equivalent settings and fault targets for each profile:
 
+The detailed pilot, capture, runtime resource and statistical procedure is in
+[inspection-experiment.md](inspection-experiment.md). Its two-job pilots precede
+the eight-job examples below; save separate normal and fault repetitions.
+
 ```powershell
 python -B -m gateway.inspection.evaluate --physical --profile tcp --host 192.168.4.3 --jobs 8 --inspection-ms 100 --n 3 --k 0 --duplicate-part 2 --reconnect-part 5 --output inspection-output/tcp-1
 python -B -m gateway.inspection.evaluate --physical --profile mqtt --host 192.168.4.1 --jobs 8 --inspection-ms 100 --n 3 --k 0 --duplicate-part 2 --reconnect-part 5 --output inspection-output/mqtt-1

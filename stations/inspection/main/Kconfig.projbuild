@@ -56,4 +56,12 @@ menu "Inspection Station TCP"
             Echo received frames to test physical PC-to-B TCP communication.
             This is a transport diagnostic, never an application acknowledgement.
             Disable before implementing or testing production job processing.
+
+    config INSPECTION_RESOURCE_LOG
+        bool "Log free heap and inspection task stack margin every 5 seconds"
+        default n
+        help
+            Enable for physical inspection pilots and keep the setting the same
+            across all carrier builds. Values are runtime observations, not
+            linked-memory estimates.
 endmenu

@@ -6,6 +6,7 @@
 #include "esp_wifi.h"
 #include "esp_random.h"
 #include "esp_timer.h"
+#include "esp_heap_caps.h"
 #include "nvs_flash.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
@@ -17,6 +18,7 @@
 
 static const char *TAG = "inspection_wifi";
 static EventGroupHandle_t network_events;
+static TaskHandle_t inspection_task_handle;
 #define WIFI_READY BIT0
 
 static bool wifi_ready(void) {
@@ -24,6 +26,21 @@ static bool wifi_ready(void) {
 }
 
 void b_mqtt_run(s_protocol *, bool (*ready)(void));
+
+#ifdef CONFIG_INSPECTION_RESOURCE_LOG
+static void resource_task(void *context)
+{
+    (void)context;
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(5000));
+        ESP_LOGI(TAG, "resource heap_free=%u heap_min=%u heap_largest=%u inspection_stack_min_bytes=%u",
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+                 (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT),
+                 (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
+                 (unsigned)uxTaskGetStackHighWaterMark(inspection_task_handle));
+    }
+}
+#endif
 
 static bool receive_frame(const uint8_t *payload, size_t length, void *context)
 {
@@ -152,7 +169,14 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
     ESP_ERROR_CHECK(esp_wifi_start());
-    if (xTaskCreate(tcp_task, "inspection_tcp", 8192, NULL, 5, NULL) != pdPASS) {
+    if (xTaskCreate(tcp_task, "inspection_tcp", 8192, NULL, 5,
+                    &inspection_task_handle) != pdPASS) {
         ESP_LOGE(TAG, "Cannot start TCP service task");
+        return;
     }
+#ifdef CONFIG_INSPECTION_RESOURCE_LOG
+    if (xTaskCreate(resource_task, "inspection_resources", 2048, NULL, 3, NULL) != pdPASS) {
+        ESP_LOGE(TAG, "Cannot start resource diagnostics task");
+    }
+#endif
 }

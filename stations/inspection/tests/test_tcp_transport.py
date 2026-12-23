@@ -49,7 +49,7 @@ class TransportTests(unittest.TestCase):
                 "/I" + str(ROOT / "main"), str(ROOT / "main/tcp_frames.c"),
                 str(ROOT / "main/tcp_service.c"), str(ROOT / "tests/tcp_host.c"),
                 "/Fe" + str(cls.exe), "/link", "ws2_32.lib"]
-        compile_fixture(Path(cls.scratch.name), args, override="B_VCVARS64", timeout=60)
+        compile_fixture(Path(cls.scratch.name), args, override="B_VCVARS64", timeout=180)
 
     def setUp(self):
         self.process = subprocess.Popen([str(self.exe)], stdout=subprocess.PIPE,

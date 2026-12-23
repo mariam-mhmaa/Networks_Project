@@ -14,6 +14,16 @@ the team's confirmed full names. Contributions are specific tasks, not percentag
 Git history remains in the development repository. The source ZIP excludes
 `.git` metadata; this does not remove history from the repository.
 
+## Milestone 2 inspection work in progress
+
+| Owner | Specific work | Evidence status |
+|---|---|---|
+| Inspection member (`mariam_mhmaa`) | Audited B and gateway inspection contracts; corrected the Windows native test launchers; expanded three-carrier configuration/duplicate tests; extended the inspection evaluator with failure-aware statistics, metadata and plots; added optional B runtime memory/stack logging and the physical comparison runbook. | Software suites and all three carrier builds verified on `milestone2/inspection-migration`; physical comparison and final production integration remain pending. |
+| Integration teammate (`Ainour`) | Existing shared station lifecycle, gateway production integration, operator MQTT and benchmark architecture used as the starting checkpoint. | Existing implementation retained; current inspection branch does not claim these as new inspection-member work. |
+
+Replace handles with confirmed full names before submission and add the actual
+pilot/capture/analysis work only after it is performed.
+
 ## Third-party code
 
 The shared station engine and retained inspection vendor tree contain **cJSON

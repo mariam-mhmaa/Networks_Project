@@ -75,25 +75,44 @@ class CarrierTests(unittest.IsolatedAsyncioTestCase):
     async def lifecycle(self, profile):
         loop = asyncio.get_running_loop()
         settings = Settings(1, 2, 0)
+        applied = settings
+        version = 0
         executed = set()
+        terminal = {}
 
         def application(request):
+            nonlocal applied, version
             action = request["type"]
             envelope = {name: request[name] for name in ("v", "boot_id", "run_no", "batch_id")}
             envelope["action"] = action
             key = "job_id" if action == "INSPECT" else "cmd_id"
             envelope[key] = request[key]
-            result = dict(envelope, config_version=1, state="COMPLETED", elapsed_ms=0, settings=settings.fields())
+            if request[key] in terminal:
+                return [terminal[request[key]]]
+            if action == "CONFIGURE":
+                try:
+                    proposed = Settings(request["inspection_time_ms"], request["N"], request["K"])
+                except ValueError:
+                    rejected = {**envelope, "type": "REJECTED", "error": "INVALID_SETTINGS"}
+                    terminal[request[key]] = rejected
+                    return [{**envelope, "type": "RECEIVED"}, rejected]
+                applied = proposed
+                version += 1
+            result = dict(envelope, config_version=version, state="COMPLETED", elapsed_ms=0,
+                          settings=applied.fields())
             if action == "INSPECT":
                 envelope["part_id"] = request["part_id"]
-                result.update(part_id=request["part_id"], verdict="FAIL", elapsed_ms=1)
+                verdict = "FAIL" if (request["part_id"] + applied.K) % applied.N == 0 else "PASS"
+                result.update(part_id=request["part_id"], verdict=verdict,
+                              elapsed_ms=applied.inspection_time_ms)
                 if request[key] in executed:
                     return [{**envelope, "type": "COMPLETED", "result": result}]
                 executed.add(request[key])
             elif action == "CLOSE":
                 result["closed"] = True
-            return [{**envelope, "type": "RECEIVED"}, {**envelope, "type": "ACCEPTED"},
-                    {**envelope, "type": "COMPLETED", "result": result}]
+            completed = {**envelope, "type": "COMPLETED", "result": result}
+            terminal[request[key]] = completed
+            return [{**envelope, "type": "RECEIVED"}, {**envelope, "type": "ACCEPTED"}, completed]
 
         async def tcp_peer(reader, writer):
             try:
@@ -130,7 +149,7 @@ class CarrierTests(unittest.IsolatedAsyncioTestCase):
 
             async def publish(self, topic, body):
                 for response in application(decode(body)):
-                    leaf = "result" if response["type"] == "COMPLETED" else "ack"
+                    leaf = "result" if response["type"] in {"COMPLETED", "REJECTED"} else "ack"
                     self.events.put_nowait(Publication(f"{ROOT}/{leaf}", encode(response)[4:], False, 1))
 
         async def modbus_peer(reader, writer):
@@ -199,6 +218,18 @@ class CarrierTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(again.state, "COMPLETED", again.reason)
                 self.assertEqual((first.result["verdict"], again.result), ("FAIL", first.result))
                 self.assertEqual(executed, {"same-job"})
+                bad = client.request("CONFIGURE", identifier="bad-config",
+                                     inspection_time_ms=1, N=0, K=0)
+                self.assertEqual((await client.controller.run(bad)).state, "REJECTED")
+                self.assertEqual((await client.controller.run(bad)).state, "REJECTED")
+                updated = await client.configure(Settings(2, 3, -1))
+                self.assertEqual(updated.state, "COMPLETED")
+                self.assertEqual(updated.result["settings"], Settings(2, 3, -1).fields())
+                changed = await client.inspect(3, identifier="later-job")
+                self.assertEqual(changed.state, "COMPLETED")
+                self.assertEqual(changed.result["verdict"], "PASS")
+                self.assertEqual(changed.result["settings"], Settings(2, 3, -1).fields())
+                self.assertEqual(executed, {"same-job", "later-job"})
                 self.assertEqual((await client.close_run()).state, "COMPLETED")
             finally:
                 await client.close()

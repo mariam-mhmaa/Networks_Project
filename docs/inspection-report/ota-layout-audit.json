@@ -1,0 +1,90 @@
+{
+  "scope": "offline design arithmetic; physical capacity and OTA images unverified",
+  "flash_bytes": 4194304,
+  "partitions": [
+    {
+      "name": "nvs",
+      "type": "data",
+      "subtype": "nvs",
+      "offset": 36864,
+      "bytes": 24576,
+      "exclusive_end": 61440
+    },
+    {
+      "name": "phy_init",
+      "type": "data",
+      "subtype": "phy",
+      "offset": 61440,
+      "bytes": 4096,
+      "exclusive_end": 65536
+    },
+    {
+      "name": "otadata",
+      "type": "data",
+      "subtype": "ota",
+      "offset": 65536,
+      "bytes": 8192,
+      "exclusive_end": 73728
+    },
+    {
+      "name": "ota_0",
+      "type": "app",
+      "subtype": "ota_0",
+      "offset": 131072,
+      "bytes": 1966080,
+      "exclusive_end": 2097152
+    },
+    {
+      "name": "ota_1",
+      "type": "app",
+      "subtype": "ota_1",
+      "offset": 2097152,
+      "bytes": 1966080,
+      "exclusive_end": 4063232
+    },
+    {
+      "name": "coredump",
+      "type": "data",
+      "subtype": "coredump",
+      "offset": 4063232,
+      "bytes": 65536,
+      "exclusive_end": 4128768
+    },
+    {
+      "name": "storage",
+      "type": "data",
+      "subtype": "spiffs",
+      "offset": 4128768,
+      "bytes": 65536,
+      "exclusive_end": 4194304
+    }
+  ],
+  "slot_bytes": 1966080,
+  "growth_reserve_bytes_proposed": 65536,
+  "images": [
+    {
+      "image": "B_TCP_measured",
+      "bytes": 805536,
+      "headroom_bytes": 1160544,
+      "fits_with_proposed_growth_reserve": true
+    },
+    {
+      "image": "B_MQTT_measured",
+      "bytes": 806816,
+      "headroom_bytes": 1159264,
+      "fits_with_proposed_growth_reserve": true
+    },
+    {
+      "image": "B_Modbus_measured",
+      "bytes": 806240,
+      "headroom_bytes": 1159840,
+      "fits_with_proposed_growth_reserve": true
+    },
+    {
+      "image": "A_conservative_bound_not_actual_size",
+      "bytes": 1048576,
+      "headroom_bytes": 917504,
+      "fits_with_proposed_growth_reserve": true
+    }
+  ]
+}

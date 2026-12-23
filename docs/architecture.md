@@ -6,7 +6,9 @@
 flowchart LR
     O["Operator browser"] <-->|"HTTP commands / WebSocket status :8080"| G["Gateway PC"]
     A["ESP32 A: production"] <-->|"USB UART0, SLIP / ATR / CRC"| G
-    G <-->|"Wi-Fi TCP :5001, length-prefixed JSON"| B["ESP32 B: inspection"]
+    G <-->|"Wi-Fi: custom TCP :5001 or Modbus TCP :5502"| B["ESP32 B: inspection"]
+    G <-->|"MQTT QoS 1 :1883"| M["Authenticated broker"]
+    M <-->|"MQTT QoS 1"| B
     G --> D[("SQLite application history")]
     G --> S["Raw A serial JSONL"]
 ```
@@ -22,9 +24,9 @@ links, while A's framed traffic is captured separately.
 |---|---|
 | `gateway/operator` | Real HTTP/WebSocket server, controls, full status, browser lease, persistent batch reports and aliases |
 | `gateway/production` | A serial client/result validation, serial worker and whole-batch coordination |
-| `gateway/inspection` | B TCP adapter, shared operation controller, inspection queue and accounting |
+| `gateway/inspection` | B carrier adapters, shared operation controller, inspection queue and accounting |
 | `stations/production/firmware` | A UART/SLIP/ATR transport and production timer |
-| `stations/inspection/main` | B Wi-Fi/TCP transport and inspection adapter |
+| `stations/inspection/main` | B Wi-Fi transports and inspection adapter |
 | `shared/station` | Common C parsing, immutable history, duplicate protection, timers, boot/run fences and retirement |
 | `operator_ui` | Existing toy-workshop visuals, controls, estimates and status presentation |
 | `tools` | Software verification, explicitly labelled preview, measurement export and packaging |
