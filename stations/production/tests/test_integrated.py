@@ -242,9 +242,32 @@ class IntegratedTests(unittest.IsolatedAsyncioTestCase):
         await batch.bind_restarted_station("A",replacement)
         with self.assertRaises(GatewayFault): await batch.continue_remaining()
         await asyncio.sleep(.6)
-        view=await batch.close_run(incomplete=True)
+        view=await batch.stop_batch()
         self.assertEqual(view["outcome"],"INCOMPLETE")
         self.assertEqual(view["unresolved"],1)
+
+    async def test_stop_after_inspection_restart_fence_keeps_the_accepted_job_unresolved(self):
+        batch = await self.batch(p=40, i=1600, target=3)
+        async with asyncio.timeout(3):
+            while batch.b.client.link.heartbeat["state"] != "BUSY":
+                await asyncio.sleep(.02)
+        interrupted = batch.b.active.job_id
+        self.processes[-1].terminate()
+        async with asyncio.timeout(5):
+            while batch.active or batch.b.active or interrupted not in batch.b.unresolved:
+                await asyncio.sleep(.02)
+        replacement = BClient("127.0.0.1", self.host("--new-boot", inspection=True), policy=FAST)
+        self.clients.append(replacement)
+        await batch.bind_restarted_station("B", replacement)
+
+        view = await batch.stop_batch()
+
+        self.assertEqual(view["outcome"], "INCOMPLETE")
+        self.assertEqual(view["unresolved"], 1)
+        self.assertIn(interrupted, batch.b.unresolved)
+        self.assertNotIn(interrupted, batch.b.results)
+        self.assertEqual(replacement.link.heartbeat["executions"], 0)
+        self.assertFalse(replacement.link.heartbeat["run_open"])
 
     async def test_real_cli_exercises_both_stations(self):
         port=self.host(); bport=self.host(inspection=True)

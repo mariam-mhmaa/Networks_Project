@@ -187,13 +187,16 @@ class BatchGateway:
                 await self._hold("Stop waiting limit exhausted; accepted work remains unresolved")
                 raise GatewayFault(self.fault_reason)
             await asyncio.sleep(.02)
-        # Read-only late-result recovery may amend only this original batch.
+        # Read-only late-result recovery requires the original boot. A restart
+        # fence permits incomplete closure while retaining unresolved work.
         if set(self.unresolved)-self.isolated or set(self.b.unresolved)-self.b.isolated:
             await self.b._fault("ending batch: recovering retained outcomes")
-        for identifier in list(self.unresolved):
-            if identifier not in self.isolated: await self.reconcile_production(identifier)
-        for identifier in list(self.b.unresolved):
-            if identifier not in self.b.isolated: await self.b.reconcile(identifier)
+        if "A" not in self.restart_fences:
+            for identifier in list(self.unresolved):
+                if identifier not in self.isolated: await self.reconcile_production(identifier)
+        if "B" not in self.restart_fences:
+            for identifier in list(self.b.unresolved):
+                if identifier not in self.b.isolated: await self.b.reconcile(identifier)
         while not all(station in self.restart_fences or self._ready(client) or
                       (station in self.closures and self.closures[station][1].state=="COMPLETED")
                       for station,client in (("A",self.a),("B",self.b.client))):

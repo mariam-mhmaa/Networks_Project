@@ -36,6 +36,7 @@ static bool receive_app(const uint8_t *bytes, size_t length, void *context) {
     return b_protocol_receive(bytes,length,context);
 }
 int main(int argc, char **argv) {
+    const char *boot_id = "0123456789abcdef0123456789abcdef";
     for (int i = 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--drop-receipt")) drop_receipt = true;
         else if (!strcmp(argv[i], "--drop-acceptance")) drop_acceptance = true;
@@ -45,12 +46,13 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--drop-close")) drop_close = true;
         else if (!strcmp(argv[i], "--drop-first-request")) drop_first_request = true;
         else if (!strcmp(argv[i], "--conflicting-completion")) conflicting_completion = true;
+        else if (!strcmp(argv[i], "--new-boot")) boot_id = "fedcba9876543210fedcba9876543210";
         else return 2;
     }
     WSADATA data;
     if (WSAStartup(MAKEWORD(2, 2), &data)) return 3;
     b_tcp_init(&transport, receive_app, &protocol);
-    b_protocol_init(&protocol, &transport, "0123456789abcdef0123456789abcdef");
+    b_protocol_init(&protocol, &transport, boot_id);
     original_publish = protocol.app.publish;
     protocol.app.publish = filter;
     if (!b_tcp_open(&transport, htonl(INADDR_LOOPBACK), 0)) return 4;
