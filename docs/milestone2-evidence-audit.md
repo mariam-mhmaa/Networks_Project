@@ -39,14 +39,16 @@ Checked on 24 December 2026 against the assignment brief. "Verified" means the e
 | 2. Setup and test instructions | Ready | |
 | 3. Architecture and state diagrams | Ready | [Architecture](architecture.md) |
 | 4. Messages, MQTT topics, Modbus map | Ready | [Station](station-protocol.md), [operator](operator-protocol.md), [benchmark](benchmark-protocols.md) |
-| 5. Raw CSV results | **Not packaged** | Raw request CSVs are only under `build/` on the gateway laptop |
-| 6. Annotated captures and serial logs | **Partial** | Frame lists exist for each test. Annotated images exist only for the TCP and MQTT inspection links. An annotated serial log is missing. |
-| 7. Plots and interpretation | **Not packaged** | Seven campaign figures are only in the results archive |
+| 5. Raw CSV results | Packaged | In the draft ZIP described below |
+| 6. Annotated captures and serial logs | Ready | Five annotated captures, plus TCP, WebSocket, MQTT and serial message tables, are in the project report |
+| 7. Plots and interpretation | Packaged | Seven figures in the draft ZIP; interpretation in the project report |
 | 8. Protocol justification | Ready | [Protocol choice](protocol-choice.md) |
 | 9. Contribution table | **Incomplete** | [Contributions](contributions.md) needs full names and each member's Milestone 2 tasks |
 | 10. Live demonstration | **To do** | Examiner sets the values; every member explains the work |
 
-There is no Milestone 2 submission ZIP yet. `tools/package_submission.py` builds the Milestone 1 package and skips `build/`. The raw inspection-comparison folder (`inspection-output/`) was not found on the gateway laptop and needs to be located; its summary CSVs and plots are in the repository.
+A draft ZIP is at `build/final-report/MCT431_Milestone2_draft.zip` on the gateway laptop. It holds the source, raw data, plots, captures with MQTT login packets removed, and a checksum list. It must be rebuilt once the contribution table is complete.
+
+The raw inspection comparison files (`inspection-output/`) were supplied on 24 December 2026. Mean, median, P95 and standard deviation, recovery times and traffic per job were recalculated from them and match the [inspection results](inspection-physical-results.md). All 144 verdicts also match B's rule.
 
 ## Known limits
 
