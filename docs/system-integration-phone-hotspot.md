@@ -47,3 +47,26 @@ The new capture records lab ports on `Wi-Fi` and broker ports on Npcap loopback.
 Both builds use the prior source and ESP-IDF version listed above. The image checks compared effective Kconfig values and confirmed the new partition images match the physical layout exactly. Both application images fit the existing slot. The original SDK export stalled on tools for other chip targets. The verified rebuilds used the installed ESP32 Xtensa compiler, CMake and Ninja from the previous builds. The local provisioning form initially returned HTTP 403 to a browser submission. The corrected form passed same-origin validation and continued to reject cross-site requests. No credential extraction was needed.
 
 Both boards passed application-only write verification at `0x10000`. A returned to fresh Idle over COM3 with a closed scope. Its wireless check timed out without an MQTT connection on port 1884. B's serial startup showed repeated Wi-Fi authentication attempts and disconnects without a DHCP address. The supplied settings were present in both images as entered. The first attempt therefore failed the station-network smoke gate. The new gateway was held offline and the physical acceptance runs are pending. The failed attempt, firmware provenance and logs are preserved, with firmware and provisioning under `private/first-phone-provisioning`.
+
+## Corrected phone provisioning
+
+The operator identified that the first attempt used the wrong hotspot password. Both corrected applications were rebuilt and verified after an application-only write. Their source checkpoints, target, partition images and application offsets match the first attempt. ESP32 B joined the iPhone hotspot at `172.20.10.5` and returned a real TCP heartbeat on port 5001 with boot ID `d6bd1ff82b8864a18ff0a461a0722a3d`, Idle, and a closed execution scope.
+
+| Board | Corrected application size | SHA-256 |
+| --- | ---: | --- |
+| A | 798,624 bytes | `7ba97e99e9c92b4b9192fe1e6e1bc1f3ab88bd6da6bcf18167e678e26d33e577` |
+| B | 811,840 bytes | `a4fc005c40d594903b9c3a13cf2d882632ad776d054b949d0cfb460fc7e6f95d` |
+
+A confirmed the Benchmark mode change over COM3. Bench MQTT on port 1884 and nonce-checked UDP diagnostics did not observe A within the diagnostic windows. The corrected A and B images contain identical Wi-Fi settings, and A has its Wi-Fi responders and benchmark broker port enabled. A confirmed its return to Production and a fresh closed Idle scope. The full remote acceptance remains gated on verifying A's wireless endpoint and the new-network smoke tests.
+
+## Remote smoke test and USB isolation
+
+The gateway opened the preserved ledger on `172.20.10.3:8080` with boot `GW-feea2bf79e0a49bc9cdbac244bf428bf`. Both physical stations were ready and the authenticated production broker was connected. Mariam's browser at `172.20.10.11` acquired the lease and completed Batch 22 with two produced, two inspected, one PASS, one FAIL and zero unresolved. The durable report is `distributed-batches/BATCH-GW-55a6d391ef064e5291c3c4b33e10303d.json`.
+
+The remote browser entered Benchmark mode, selected MQTT QoS 1 and started run `run-507df991bce7cf1030aafea1` at 16 bytes, 10 messages/s and 16 scheduled requests. The gateway connected to the separate broker and sent the responder readiness probe. A did not answer it. The run recorded one transport startup error, all 16 requests unsent and no RTT samples. The browser then returned both stations to fresh Production Idle on the same gateway boot.
+
+A separate isolation run over actual USB serial, initiated through the gateway-local authenticated MQTT operator client, returned 16 of 16 on time with 8.23 ms mean RTT. It restored Production readiness on the same gateway boot. See `usb-isolation-result.json`, `usb-isolation-operator-records.jsonl` and `03-benchmark/run-9c41e2948b84a087cb9f0fd4/`. The first isolation invocation used the wrong logical operator ID, timed out before command admission and left the gateway Idle. The retry used the configured `OP-MQTT` identity.
+
+For Wireshark annotation, filter `frame.number in {23150 23191 23520 23727 23761 24166}`. The trace shows the remote WebSocket upgrade, production start, Benchmark selection, benchmark start, unanswered probe on the separate broker and remote return to Production. `phone-smoke-frames.tsv` has UTC epoch timestamps and interface identifiers. The six-profile acceptance and remote authenticated MQTT acceptance remain pending at this checkpoint. J10 still lacks a verified way to disassociate B alone on the available hotspot.
+
+The `smoke-checkpoint/` directory contains the fresh Production Idle state, a read-only SQLite backup that passed an integrity check, and checksums for the backup and original phone-hotspot capture. The gateway stayed available with both execution scopes closed. The reference baseline remains pending the wireless smoke gate and subsequent distributed acceptance on the phone network.
