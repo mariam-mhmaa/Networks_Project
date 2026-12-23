@@ -41,6 +41,24 @@ function readSettings() {
   if (Math.abs(pt - Math.round(pt)) > 1e-6 || Math.abs(it - Math.round(it)) > 1e-6) throw new Error('Use at most three decimal places for seconds.');
   return ToyProtocol.settings({batch_size: Number($('quantity').value), production_time_ms: Math.round(pt), inspection_time_ms: Math.round(it), N: Number($('ruleN').value), K: Number($('ruleK').value)});
 }
+function renderBenchmark(run){
+  const metrics=run?.metrics;
+  $('benchResult').textContent=run?`${run.profile} · ${run.state} · ${run.condition||'normal'}${metrics?` · ${metrics.deadline_successes}/${metrics.scheduled} on time`:''}`:'No benchmark has run.';
+  const number=(value,unit='')=>Number.isFinite(value)?`${value.toFixed(2)}${unit}`:'unavailable';
+  $('benchMetrics').textContent=metrics?[
+    `Rate ${number(metrics.achieved_rate_mps,' messages/s')} achieved`,
+    `RTT mean ${number(metrics.rtt_mean_ms,' ms')}, median ${number(metrics.rtt_median_ms,' ms')}, p95 ${number(metrics.rtt_p95_ms,' ms')}`,
+    `SD ${number(metrics.rtt_population_sd_ms,' ms')}, jitter ${number(metrics.jitter_ms,' ms')}`,
+    `Goodput ${number(metrics.goodput_bytes_s,' bytes/s')}, delivery ${number(metrics.delivery_success_pct,'%')}`,
+    `Missing ${metrics.missing}, corrupt ${metrics.corrupted}, duplicate ${metrics.duplicates}, late ${metrics.late_requests}, out of order ${metrics.out_of_order}`,
+    `Faults executed ${metrics.faults_executed}, not executed ${metrics.faults_not_executed}, mean recovery ${number(metrics.mean_recovery_s,' s')}`
+  ].join(' · '):'';
+  $('benchDownloads').hidden=!(connection&&metrics&&/^run-[a-f0-9]{24}$/.test(run.run));
+  if(!$('benchDownloads').hidden){
+    const path=connection.base+`/api/benchmarks/${run.run}/`;
+    for(const [id,file] of [['benchDownload','summary.csv'],['benchRequests','requests.csv'],['benchEvents','events.csv'],['benchManifest','manifest.json']])$(id).href=path+file;
+  }
+}
 function renderControls(){
   const owns=status?.operator.controller_id===operatorId;
   const locked=!live||!owns||commandBusy||!!pending||!!status?.control_pending;
@@ -51,11 +69,7 @@ function renderControls(){
   $('selectProduction').disabled=locked||active||mode==='transition'||(mode==='production'&&status?.stations.production.connected);
   $('selectBenchmark').disabled=locked||active||mode!=='production'||!status?.ready;
   $('runBenchmark').disabled=locked||active||mode!=='benchmark';
-  const run=status?.benchmark, m=run?.metrics;
-  $('benchResult').textContent=run?`${run.profile} · ${run.state}${m?` · ${m.deadline_successes}/${m.scheduled} on time · p95 RTT ${m.rtt_p95_ms==null?'unavailable':m.rtt_p95_ms.toFixed(2)+' ms'}`:''}`:'No benchmark has run.';
-  const download=$('benchDownload');
-  download.hidden=!(m&&/^run-[a-f0-9]{24}$/.test(run.run));
-  if(!download.hidden)download.href=connection.base+`/api/benchmarks/${run.run}/summary.csv`;
+  renderBenchmark(status?.benchmark);
   $('start').disabled=locked||status?.state!=='Idle'||!status?.ready||status?.orphaned;
   $('pause').disabled=locked||status?.state!=='Running';
   $('resume').disabled=locked||!status?.can_resume;
@@ -137,7 +151,7 @@ function render() {
   const q = status?.queue;
   const queueDrawing = q ? Array.from({length: Math.min(q.capacity, 20)}, (_, i) => '<div class="mini ' + (i < q.size ? 'filled' : '') + '"></div>').join('') : '';
   if ($('queueBoxes').innerHTML !== queueDrawing) $('queueBoxes').innerHTML = queueDrawing;
-  $('queueText').textContent = q ? `${q.size} / ${q.capacity} toys${q.capacity > 20 ? ' (20 slots shown)' : ''}` : 'No queue status';
+  $('queueText').textContent = q ? `${q.size} / ${q.capacity} queued · ${q.reserved??q.size} reserved${q.capacity > 20 ? ' (20 slots shown)' : ''}` : 'No queue status';
   const pct = status?.batch.target ? status.counts.inspected / status.batch.target * 100 : 0;
   $('bar').style.width = pct + '%'; $('progress').setAttribute('aria-valuenow', Math.round(pct));
   for (const [name, id] of [['production', 'stationA'], ['inspection', 'stationB']]) {
@@ -252,7 +266,7 @@ function command(name) {
     const body={schema_version:1,gateway_id:status.gateway_id,operator_id:operatorId,cmd_id};
     if(name==='start')Object.assign(body,readSettings(),{queue_capacity:Number($('queueCapacity').value),full_policy:$('fullPolicy').value});
     else if(name==='benchmark_start')Object.assign(body,{profile:$('benchProfile').value,
-      payload_size:Number($('benchSize').value),rate:Number($('benchRate').value),messages:Number($('benchCount').value)});
+      payload_size:Number($('benchSize').value),rate:Number($('benchRate').value),messages:Number($('benchCount').value),condition:$('benchCondition').value});
     else if(!name.startsWith('mode_')){body.batch_id=status.batch.id;if(name==='configure')Object.assign(body,readSettings());}
     const record = {cmd_id, command: name, body, gateway_id: status.gateway_id, gateway_base: connection.base, phase: 'pending', issued_at: Date.now()};
     persist(record); message(`Sending ${name}…`); dispatch(record);
@@ -281,6 +295,11 @@ $('closeOrphans').onclick=()=>command('close_orphans');
 $('selectProduction').onclick=()=>command('mode_production');
 $('selectBenchmark').onclick=()=>command('mode_benchmark');
 $('runBenchmark').onclick=()=>command('benchmark_start');
+$('benchCondition').onchange=()=>{
+  const controlled=$('benchCondition').value==='controlled-fault';
+  $('benchConditionHelp').hidden=!controlled;
+  $('benchCount').min=controlled?'7':'1';
+};
 $('retryCommand').onclick=()=>message('The original retry budget is fixed. Use Check command for read-only recovery.',true);
 $('checkCommand').onclick = checkPending;
 $('dismissCommand').onclick = () => {

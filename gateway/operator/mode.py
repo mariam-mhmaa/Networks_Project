@@ -6,8 +6,9 @@ from pathlib import Path
 import secrets
 import time
 
-from gateway.benchmark.config import Profile, RunConfig
+from gateway.benchmark.config import Condition, Profile, RunConfig
 from gateway.benchmark.execution import TransportOptions, execute_run, run_errors
+from gateway.benchmark.faults import demo_plan
 from gateway.benchmark.metrics import summarize
 from gateway.benchmark.transport import LoopClock
 from gateway.production.framing import SlipDecoder, decode_atr, encode_atr, slip_encode
@@ -76,8 +77,11 @@ class Modes:
         host = self.broker_host if mqtt else self.station_host
         if profile is not Profile.USB_SERIAL and not host:
             raise ValueError("this benchmark endpoint is not configured on the gateway")
-        config = RunConfig(self.next_id, body["payload_size"], body["rate"], 1, profile,
+        condition = Condition(body.get("condition", Condition.NORMAL.value))
+        config = RunConfig(self.next_id, body["payload_size"], body["rate"], 1, profile, condition,
                            message_count=body["messages"], pilot=body["messages"] != 500)
+        if condition is Condition.CONTROLLED_FAULT and config.message_count < 7:
+            raise ValueError("The standard fault plan needs at least 7 messages")
         return config, TransportOptions(serial_port=self.port, host=host, serial_settle=0.2,
                                         port=self.broker_port if mqtt else None)
 
@@ -105,12 +109,14 @@ class Modes:
 
     async def benchmark(self, body):
         config, options = self.configuration(body)
+        fault_plan = demo_plan(config.message_count) if config.condition is Condition.CONTROLLED_FAULT else None
         self.next_id = self.next_id % 65535 + 1
         run = "run-" + secrets.token_hex(12)
         self.last = {"run": run, "profile": config.profile.value, "payload_size": config.payload_size,
-                     "rate": config.rate, "state": "running", "metrics": None}
+                     "rate": config.rate, "messages": config.message_count, "condition": config.condition.value,
+                     "state": "running", "metrics": None}
         try:
-            result = await execute_run(config, options, LoopClock(), self.output / run)
+            result = await execute_run(config, options, LoopClock(), self.output / run, fault_plan=fault_plan)
             self.last.update(metrics=summarize(result))
             errors = run_errors(result)
             if errors:

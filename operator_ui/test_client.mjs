@@ -251,5 +251,31 @@ await test('Operator does not optimistically start work, double-click, or comple
   failHistory=true;await elements.get('historyRefresh').onclick();
   assert.equal(elements.get('historyDownload').disabled,true);
   assert.match(elements.get('historyMessage').textContent,/History unavailable: Gateway unavailable/);
+
+  const bench=snapshot(5);bench.operator=initial.operator;bench.mode='benchmark';bench.mode_enabled=true;bench.ready=false;
+  client.handlers.onSnapshot(bench,{initial:false});
+  assert.equal(elements.get('start').disabled,true);
+  for(const [id,value] of Object.entries({benchProfile:'tcp',benchSize:'16',benchRate:'10',benchCount:'16',benchCondition:'controlled-fault'})){
+    elements.get(id).value=value;
+  }
+  elements.get('benchCondition').onchange();
+  assert.equal(elements.get('benchCount').min,'7');
+  assert.equal(elements.get('benchConditionHelp').hidden,false);
+  assert.equal(elements.get('runBenchmark').disabled,false);
+  elements.get('runBenchmark').onclick();
+  assert.equal(client.record.command,'benchmark_start');
+  assert.equal(client.record.body.condition,'controlled-fault');
+  assert.equal(client.record.body.messages,16);
+  release({accepted:true,message:'Accepted',cmd_id:client.record.cmd_id});await flush();
+  bench.status_seq++;
+  bench.command_results=[{cmd_id:client.record.cmd_id,command:'benchmark_start',phase:'completed',result:'Saved'}];
+  bench.benchmark={run:'run-'+'a'.repeat(24),profile:'tcp',state:'complete',condition:'controlled-fault',metrics:{
+    scheduled:16,deadline_successes:12,achieved_rate_mps:9.9,rtt_median_ms:1.7,rtt_p95_ms:3.1,delivery_success_pct:75,
+    missing:1,corrupted:0,duplicates:1,late_requests:0,out_of_order:0,faults_executed:4,faults_not_executed:0,mean_recovery_s:.2}};
+  client.handlers.onSnapshot(bench,{initial:false});
+  assert.match(elements.get('benchResult').textContent,/controlled-fault · 12\/16 on time/);
+  assert.match(elements.get('benchMetrics').textContent,/mean recovery 0\.20 s/);
+  assert.equal(elements.get('benchDownloads').hidden,false);
+  assert.equal(elements.get('benchEvents').href,`http://127.0.0.1:8080/api/benchmarks/${bench.benchmark.run}/events.csv`);
 });
 console.log('Passed ' + results.length + ' client/protocol checks:\n- ' + results.join('\n- '));

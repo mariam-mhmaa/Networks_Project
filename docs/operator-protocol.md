@@ -56,7 +56,8 @@ The examiner can initially choose batch size 1-64, times 1-600000 ms, N from
 
 All controls use HTTP POST `/api/{action}` with JSON, up to 4096 bytes.
 Actions: `start`, `pause`, `resume`, `stop`, `configure`, `reconcile`,
-`continue`, `recover_a`, `recover_b`, `close_orphans`.
+`continue`, `recover_a`, `recover_b`, `close_orphans`, `mode_benchmark`,
+`mode_production`, `benchmark_start`.
 
 Every request has exactly `schema_version:1`, `gateway_id`, `operator_id`,
 `cmd_id`, plus the fields below. IDs use `[A-Za-z0-9_:-]`, length 1-96.
@@ -65,6 +66,8 @@ Every request has exactly `schema_version:1`, `gateway_id`, `operator_id`,
 | --- | --- |
 | start | batch_size, production_time_ms, inspection_time_ms, N, K, queue_capacity, full_policy (`block` or `fault`) |
 | configure | batch_id, batch_size (unchanged), production_time_ms, inspection_time_ms, N, K |
+| mode_benchmark, mode_production | No additional fields |
+| benchmark_start | profile, payload_size, rate, messages, optional condition (`normal` by default or `controlled-fault`) |
 | All other actions | batch_id (null for close_orphans without a gateway-owned batch) |
 
 The browser issues action/issuer/random-session/per-action-counter identities.
@@ -92,6 +95,13 @@ Server controls have immutable finite completion limits: 35 seconds normally,
 65 for Continue/old-scope closure, and maximum configured station duration plus
 90 seconds for Stop. Progress and lookups do not renew original budgets.
 Underlying station operations keep the approved three-stage bounded controller.
+
+The browser's standard controlled-fault preset requires at least seven
+messages. It uses the existing omission, corrupt-after-CRC, cloned-response
+and adapter-reconnect plan. The gateway retains the measured results and
+exports summary, request, event and manifest files. The browser disables
+conflicting commands while a run is pending. Custom fault sequence targets,
+wire duplication and campaign orchestration are CLI features.
 
 ## Full status and operator liveness
 

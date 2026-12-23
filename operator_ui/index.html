@@ -33,10 +33,20 @@
     <label>Payload <select id="benchSize"><option>16</option><option>64</option><option>128</option></select> bytes</label>
     <label>Rate <select id="benchRate"><option>10</option><option>50</option></select> messages/s</label>
     <label>Messages <input id="benchCount" type="number" min="1" max="500" value="8"></label>
+    <label>Condition <select id="benchCondition">
+      <option value="normal">Normal</option><option value="controlled-fault">Standard controlled faults</option>
+    </select></label>
   </div>
+  <p id="benchConditionHelp" hidden>Uses the gateway's standard omission, corruption, response duplication and reconnect plan. Requires at least 7 messages.</p>
   <button id="runBenchmark" type="button">Run benchmark</button>
   <p id="benchResult" role="status"></p>
-  <a id="benchDownload" hidden>Download benchmark summary</a>
+  <p id="benchMetrics"></p>
+  <div id="benchDownloads" class="controls" hidden>
+    <a id="benchDownload">Summary CSV</a>
+    <a id="benchRequests">Requests CSV</a>
+    <a id="benchEvents">Events CSV</a>
+    <a id="benchManifest">Manifest JSON</a>
+  </div>
 </section>
 <script src="toys.js"></script>
 <script src="protocol.js"></script>

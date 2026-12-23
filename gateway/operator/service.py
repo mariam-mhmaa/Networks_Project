@@ -151,6 +151,8 @@ class OperatorService:
             if self.modes is None:
                 raise AdmissionError("Integrated A mode control is disabled", 404)
             expected = common | ({"profile", "payload_size", "rate", "messages"} if action == "benchmark_start" else set())
+            if action == "benchmark_start" and "condition" in body:
+                expected.add("condition")
             if set(body) != expected or type(body["schema_version"]) is not int or body["schema_version"] != 1:
                 raise ValueError("Invalid mode or benchmark command fields")
             if self.core.state != "IDLE" or self.core.active or self.core.b.active or self.orphaned:
