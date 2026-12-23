@@ -18,6 +18,7 @@ from gateway.inspection.client import BClient, Settings
 from gateway.inspection.controller import Policy
 from gateway.inspection.coordinator import GatewayFault, InspectionGateway
 from gateway.inspection.wire import encode, receive, ProtocolError
+from tools.native_msvc import compile_fixture
 
 FAST = Policy(receipt_s=.15, acceptance_s=.15, completion_allowance_s=.2,
               query_window_s=.15, absolute_allowance_s=1.5)
@@ -37,14 +38,7 @@ class ApplicationTests(unittest.IsolatedAsyncioTestCase):
                 "/D_CRT_SECURE_NO_WARNINGS", "/DCJSON_NESTING_LIMIT=8",
                 "/DCJSON_HIDE_SYMBOLS", "/I" + str(ROOT / "main"),
                 *map(str, files), "/Fe" + str(cls.exe), "/link", "ws2_32.lib", "bcrypt.lib"]
-        vcvars = r"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
-        (build / "compile.cmd").write_text(
-            f'@echo off\ncall "{vcvars}" >nul\nif errorlevel 1 exit /b 1\n' +
-            subprocess.list2cmdline(args) + "\nexit /b %errorlevel%\n", encoding="utf-8")
-        result = subprocess.run(["cmd.exe", "/d", "/c", "compile.cmd"], cwd=build,
-                                capture_output=True, text=True, timeout=90)
-        if result.returncode:
-            raise RuntimeError(result.stdout + result.stderr)
+        compile_fixture(build, args, override="B_VCVARS64")
 
     async def asyncSetUp(self):
         self.processes, self.clients, self.gateways, self.writers = [], [], [], []

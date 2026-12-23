@@ -5,7 +5,6 @@ Set B_VCVARS64 if Visual Studio's developer-environment script is elsewhere.
 """
 from pathlib import Path
 import json
-import os
 import socket
 import struct
 import subprocess
@@ -15,6 +14,8 @@ import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parents[1]))
+from tools.native_msvc import compile_fixture
 
 
 def frame(payload):
@@ -41,9 +42,6 @@ def read_frame(sock):
 class TransportTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        script = Path(os.environ.get("B_VCVARS64", r"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"))
-        if not script.is_file():
-            raise RuntimeError("Native transport verification needs MSVC; set B_VCVARS64")
         cls.scratch = tempfile.TemporaryDirectory(prefix="mct431-b-tcp-")
         cls.addClassCleanup(cls.scratch.cleanup)
         cls.exe = Path(cls.scratch.name) / "b_tcp_test.exe"
@@ -51,12 +49,7 @@ class TransportTests(unittest.TestCase):
                 "/I" + str(ROOT / "main"), str(ROOT / "main/tcp_frames.c"),
                 str(ROOT / "main/tcp_service.c"), str(ROOT / "tests/tcp_host.c"),
                 "/Fe" + str(cls.exe), "/link", "ws2_32.lib"]
-        command = f'@echo off\ncall "{script}" >nul\nif errorlevel 1 exit /b 1\n' + subprocess.list2cmdline(args) + '\nexit /b %errorlevel%\n'
-        (Path(cls.scratch.name) / "compile.cmd").write_text(command, encoding="utf-8")
-        build = subprocess.run(["cmd.exe", "/d", "/c", "compile.cmd"], cwd=cls.scratch.name,
-                               capture_output=True, text=True, timeout=60)
-        if build.returncode:
-            raise RuntimeError(build.stdout + build.stderr)
+        compile_fixture(Path(cls.scratch.name), args, override="B_VCVARS64", timeout=60)
 
     def setUp(self):
         self.process = subprocess.Popen([str(self.exe)], stdout=subprocess.PIPE,

@@ -7,6 +7,10 @@ devices, change the hotspot or contact the running gateway.
 ## Software verification
 
 Install root `requirements.txt` in Python 3.11 and provide MSVC C/C++ tools.
+The native fixtures use an active x64 developer prompt or locate the installed
+toolset with `vswhere.exe`. Use `MCT431_VCVARS64` for a custom launcher.
+`A_VCVARS64` and `B_VCVARS64` take precedence for their respective fixtures.
+Install the x64 MSVC toolset and a Windows SDK before counting native coverage.
 The native harness replaces UART/radio I/O with localhost transport while
 compiling the actual C application/parser. It does not prove USB electronics,
 RF timing or physical restart behavior.

@@ -12,6 +12,7 @@ from gateway.production.coordinator import BatchGateway
 from gateway.inspection.client import BClient,Settings
 from gateway.inspection.controller import Policy
 from gateway.inspection.coordinator import GatewayFault
+from tools.native_msvc import compile_fixture
 FAST=Policy(receipt_s=.15,acceptance_s=.15,completion_allowance_s=.25,query_window_s=.15,absolute_allowance_s=1.8)
 
 class IntegratedTests(unittest.IsolatedAsyncioTestCase):
@@ -23,10 +24,7 @@ class IntegratedTests(unittest.IsolatedAsyncioTestCase):
         A=ROOT/"stations/production/firmware/main"; S=ROOT/"shared/station"
         files=[A/"protocol.c",A/"serial_service.c",S/"station_app.c",S/"station_protocol.c",S/"vendor/cjson/cJSON.c",ROOT/"stations/production/tests/integrated_host.c"]
         args=["cl","/nologo","/TC","/std:c11","/W4","/WX","/D_CRT_SECURE_NO_WARNINGS","/DCJSON_NESTING_LIMIT=8","/DCJSON_HIDE_SYMBOLS","/I"+str(A),*map(str,files),"/Fe"+str(cls.exe),"/link","ws2_32.lib","bcrypt.lib"]
-        vcvars=r"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
-        (build/"compile.cmd").write_text(f'@echo off\ncall "{vcvars}" >nul\nif errorlevel 1 exit /b 1\n'+subprocess.list2cmdline(args)+"\nexit /b %errorlevel%\n")
-        result=subprocess.run(["cmd.exe","/d","/c","compile.cmd"],cwd=build,capture_output=True,text=True,timeout=90)
-        if result.returncode: raise RuntimeError(result.stdout+result.stderr)
+        compile_fixture(build, args, override="A_VCVARS64")
         # Reuse B's real portable C harness, not an invented Python verdict peer.
         sys.path.insert(0,str(ROOT/"stations/inspection/tests"))
         from test_application import ApplicationTests
