@@ -25,6 +25,30 @@ class Service:
 
 
 class OperatorMqttTests(unittest.IsolatedAsyncioTestCase):
+    async def test_production_publish_honors_cancellation_when_drain_completes(self):
+        session = Session("127.0.0.1", 1883, "fixture", credential_prefix="MCT431_TEST")
+        entered = asyncio.Event()
+        drained = asyncio.get_running_loop().create_future()
+
+        class Writer:
+            def is_closing(self):
+                return False
+
+            def write(self, data):
+                pass
+
+            async def drain(self):
+                entered.set()
+                await drained
+
+        session.writer = Writer()
+        task = asyncio.create_task(session.publish("lab/status", b"ready", qos=0))
+        await entered.wait()
+        drained.set_result(None)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+
     async def test_production_receive_honors_cancellation_when_publish_arrives(self):
         session = Session("127.0.0.1", 1883, "fixture", credential_prefix="MCT431_TEST")
         entered = asyncio.Event()

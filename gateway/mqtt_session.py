@@ -37,7 +37,8 @@ class Session:
         if self.is_closing():
             raise OSError("MQTT connection closed")
         self.writer.write(packet(header, body, limit=self.limit))
-        await asyncio.wait_for(self.writer.drain(), self.timeout)
+        async with asyncio.timeout(self.timeout):
+            await self.writer.drain()
 
     async def _read(self):
         if self.reader is None:
@@ -122,6 +123,7 @@ class Session:
         if writer is not None:
             writer.close()
             try:
-                await asyncio.wait_for(writer.wait_closed(), self.timeout)
+                async with asyncio.timeout(self.timeout):
+                    await writer.wait_closed()
             except (OSError, TimeoutError):
                 writer.transport.abort()

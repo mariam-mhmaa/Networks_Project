@@ -120,9 +120,29 @@ five seconds (`--operator-stale-seconds`); duplicate sequence acknowledgements
 do not renew it. Browser data becomes stale after 3.5 seconds without an
 advancing snapshot. Lease expiry gates new work and reconnect never resumes
 it automatically. These are initial engineering values pending hardware tests.
-Same-origin browser controls/WS are enforced; authentication/TLS remain the
-project's later security scope. The server uses one process, without reload or
+Browser controls and WebSocket enforce same origin. The broker authenticates
+the MQTT path separately. The server uses one process, without reload or
 multiple workers that could create competing device owners.
+
+## Authenticated MQTT path
+
+The production broker authenticates the operator and gateway accounts and uses
+topic ACLs to authorize their directions. The gateway subscribes to live QoS 1
+commands and liveness, checks the configured MQTT operator identity, and
+passes commands to the same registry and controlling-operator lease used by
+HTTP and WebSocket. The gateway publishes receipt, admission ACK and terminal
+result on separate topics. An MQTT PUBACK acknowledges transport only.
+
+The lease identifies a logical operator. Connections sharing the configured
+MQTT operator account and operator ID act as the same controller. A distinct
+HTTP or WebSocket operator competes for the lease. On disconnect, ownership
+expires after the liveness interval. A reconnection does not resume dispatch.
+
+For the isolated lab configuration, keep credentials and original packet
+captures private. MQTT authentication over plain TCP exposes credentials to
+packet capture, so use credential-free extracts for shared evidence. See
+[Integrated production verification](production-integration.md) for broker
+settings, commands and hardware acceptance boundaries.
 
 ## Recovery, history and evidence
 
