@@ -36,3 +36,14 @@ Read-only backups matched the previous application artifacts and the physical pa
 B's readback failed at 460800 and 230400 baud, then completed at 115200 baud. Both failed logs and the successful provenance remain in the migration directory. The station Wi‑Fi settings are compiled in and applied at startup, so reprovisioning uses the original source snapshots plus the minimum private Kconfig changes. A additionally requires the new benchmark MQTT IPv4 address. The field remains on port 1884. The configuration, firmware binaries and flash readbacks contain private provisioning data and stay in the restricted directory.
 
 The new capture records lab ports on `Wi-Fi` and broker ports on Npcap loopback. Use `ip.addr == 172.20.10.11 && tcp.port == 8080` to find actual remote HTTP/WebSocket traffic. Exclude MQTT CONNECT frames when preparing shareable packet evidence.
+
+## First phone-provisioned build and physical outcome
+
+| Board | New application size | SHA-256 | Configuration change |
+| --- | ---: | --- | --- |
+| A | 798,672 bytes | `5e603d689102fcc38ec801ecbe67e09f98281a6dc4e7b947bb794770cd89275b` | Wi-Fi network and password, benchmark broker host `172.20.10.3` |
+| B | 811,888 bytes | `bb2070b3e76751611c3eafb4be670a0b3923f7d92d80aaf83e9b1dd97814bdb9` | Wi-Fi network and password |
+
+Both builds use the prior source and ESP-IDF version listed above. The image checks compared effective Kconfig values and confirmed the new partition images match the physical layout exactly. Both application images fit the existing slot. The original SDK export stalled on tools for other chip targets. The verified rebuilds used the installed ESP32 Xtensa compiler, CMake and Ninja from the previous builds. The local provisioning form initially returned HTTP 403 to a browser submission. The corrected form passed same-origin validation and continued to reject cross-site requests. No credential extraction was needed.
+
+Both boards passed application-only write verification at `0x10000`. A returned to fresh Idle over COM3 with a closed scope. Its wireless check timed out without an MQTT connection on port 1884. B's serial startup showed repeated Wi-Fi authentication attempts and disconnects without a DHCP address. The supplied settings were present in both images as entered. The first attempt therefore failed the station-network smoke gate. The new gateway was held offline and the physical acceptance runs are pending. The failed attempt, firmware provenance and logs are preserved, with firmware and provisioning under `private/first-phone-provisioning`.
