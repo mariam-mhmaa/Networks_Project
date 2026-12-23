@@ -75,7 +75,7 @@ board reboot or loss of the gateway and operator.
 | J06 | PASS | Identical authenticated Start retained one batch; altered content under its ID was rejected. With the gateway gracefully stopped, the exclusive physical B fixture replayed the original result and rejected changed content. The heartbeat execution count advanced from 28 to 29 for the original operation and remained 29 after the repetitions. The gateway resumed using the preserved ledger after fixture closure. |
 | J07 | PASS | The live authenticated broker/gateway rejected the stale gateway identity without admission or new work. The five station identity mismatches, covering boot, batch, run, job and part, were checked in the existing software fixture. No station packets were injected into the physical run for this case. |
 | J08 | PASS | The independent authenticated MQTT client disconnected while B had accepted part 33. Dispatch paused 5.110 s after disconnect with the gateway and brokers running. Accepted work finished, reconnect stayed paused, and explicit Resume continued the same batch before safe Stop. |
-| J09 | BLOCKED | The 160 s manual idle-reset window expired without a new B boot. The accepted-job reset did not start. Both required physical reset cases remain open. |
+| J09 | PASS | The follow-up verified a physical B reset while idle and an accepted-job reset with the corrected gateway. The interrupted job retained its unresolved disposition. Explicit recovery and Stop closed the old batch incomplete, and a fresh physical batch completed. The original blocked window and the pre-fix Stop failure are preserved. |
 | J10 | BLOCKED | Windows Mobile Hotspot exposed no supported B-only disassociation and reassociation control. The hotspot remained up. |
 | J11 | PASS | Busy transition and Production Start in Benchmark were refused. The existing operator USB ATR pilot received 16/16 within deadline. A returned to Production with a fresh boot, Windows refused a second COM3 owner, and a subsequent physical two-part batch completed. |
 | J12 | PASS | Authorized controls produced separate receipt, admission and terminal messages. Mosquitto refused incorrect and anonymous connections and denied the authenticated station role's Start, which never reached command admission. Malformed MQTT was rejected. Counters stayed unchanged after the denials and the next authorized two-part batch rendered in the local browser over HTTP/WS. |
@@ -117,8 +117,8 @@ Keep the original private. Use only the frames below or the redacted
 
 Do not include CONNECT packets, expanded credential fields or the private
 broker file in screenshots. The local browser screenshot is at
-`J12/screenshots/edge-live-physical-idle.png`. No J09 physical reboot or J10
-Wi-Fi interruption screenshot is available for this session.
+`J12/screenshots/edge-live-physical-idle.png`. Use the separate capture below
+for J09. J10 has no physical interruption evidence.
 
 Local evidence includes per-case command and state logs, downloaded batch
 reports, the gateway SQLite ledger, A's raw serial trace, B's startup and
@@ -126,8 +126,52 @@ resource logs, and the original multi-interface packet capture. The capture
 and provisioned image are held in the restricted `private/` directory. The
 shared extracts omit MQTT CONNECT frames and do not include credentials.
 
-After the gateway stopped cleanly, independent read-only probes confirmed
+After the original gateway stopped cleanly, independent read-only probes confirmed
 both physical scopes closed and Idle. A reported Production on boot
 `75963eeb12e64ef2e668008424a16def`. B retained boot
 `5eb2de295ffb5ba5c03b07c56966228b`. The copied SQLite ledger passed
 `PRAGMA integrity_check`.
+
+## J09 follow-up and gateway correction
+
+The follow-up is `build/batch5j-j09-20261223-035901Z/`. It started from a copy
+of the previous closed ledger and retained the original Batch 5J evidence.
+The idle reset changed B's boot and explicit Recover B restored ready Idle.
+The next reset physically interrupted accepted part 42. The gateway held
+dispatch and recorded the old job unresolved. Stop then failed because it
+attempted to query the old run after binding B's replacement boot. The
+original observation timeout, failed Stop, closed-process database snapshot,
+and gateway restart are preserved. The normal orphan-scope control closed
+A's idle scope before new dispatch.
+
+Gateway commit `89ef75158e7d5f6806c844488469d5aeaf36a127` skips Stop's
+result lookup for a station whose replacement boot has fenced the old run.
+Unresolved jobs stay in the original batch. The A and B native restart
+regressions reproduced the same Stop failure before the change and both
+passed afterward. The production suite passed all 73 tests in 55.015 s.
+The first operator run reported three timing failures during host power
+transitions and logged large event-loop stalls. Its isolated rerun passed
+all 38 tests in 71.726 s with the same deadlines. Both outputs and the
+corresponding host power-event timestamps are retained under `J09/application/`.
+
+During the retest, B was reset after accepting part 44 with a configured
+60 s inspection. The gateway kept its existing completion window and
+observed the job as unresolved about 62.15 s after acceptance. The capture
+contains one INSPECT, the acceptance, and no completion or replay for that
+job. Explicit Recover B and Stop closed the batch incomplete. A new
+two-part batch completed with A on its existing boot and B on
+`ac372e64fcc17ce5dac999aeb13cae24`. Independent final probes confirmed both
+stations idle and closed. The stopped SQLite ledger passed integrity checks.
+
+Open the follow-up `private/joint-original.pcapng` for these annotations.
+Its SHA-256 is
+`c525301d2610b31a0fd7b415c19b9a3e77c6a282b7cd2d903f6505a33457354b`.
+
+| Evidence | Wireshark display filter | Annotation |
+| --- | --- | --- |
+| J09 idle reboot | `tcp.port == 5001 && frame.number == 1981` | Mark the first heartbeat on the new boot and correlate the B UART boot line. |
+| J09 accepted-job retest | `tcp.port == 5001 && frame.number in {30014 30054 39790 39843}` | Mark the part 44 request and acceptance, the old TCP connection reset, and the heartbeat under the new B boot. Correlate the unresolved job and explicit incomplete closure using `j09-verified-result.json` and the downloaded report. |
+
+Use `final-stopped-session/acceptance-record-with-j09.csv` for the combined
+11 PASS and one BLOCKED results. J10, separate-PC connectivity and actual
+operator LAN loss remain the follow-up items.
