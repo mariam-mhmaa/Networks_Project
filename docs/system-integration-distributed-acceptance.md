@@ -1,5 +1,7 @@
 # Batch 5K distributed system acceptance
 
+This report records the Windows Mobile Hotspot session. See [phone-hotspot migration](system-integration-phone-hotspot.md) for the later topology and acceptance evidence.
+
 ## Physical setup and evidence
 
 The session started from `d580885c792f6992b230b9520f0e1fccb097ab95` on
