@@ -15,11 +15,19 @@
 #include "tcp_service.h"
 #include "inspection_protocol.h"
 #include "mailbox.h"
+#ifdef CONFIG_INSPECTION_BONUS
+#include "bonus.h"
+#endif
 
 static const char *TAG = "inspection_wifi";
 static EventGroupHandle_t network_events;
 static TaskHandle_t inspection_task_handle;
 #define WIFI_READY BIT0
+#ifdef CONFIG_INSPECTION_BONUS
+#define INSPECTION_STACK 12288
+#else
+#define INSPECTION_STACK 8192
+#endif
 
 static bool wifi_ready(void) {
     return (xEventGroupGetBits(network_events) & WIFI_READY) != 0;
@@ -75,6 +83,10 @@ static void tcp_task(void *context)
     b_modbus_run(&protocol, wifi_ready);
     return;
 #elif CONFIG_INSPECTION_CARRIER_MQTT
+#ifdef CONFIG_INSPECTION_BONUS
+    b_bonus_init(boot);
+    ESP_ERROR_CHECK(esp_wifi_start());
+#endif
     b_mqtt_run(&protocol, wifi_ready);
     return;
 #endif
@@ -111,6 +123,20 @@ static void tcp_task(void *context)
 static void wifi_event_handler(void *arg, esp_event_base_t event_base,
                                int32_t event_id, void *event_data)
 {
+#ifdef CONFIG_INSPECTION_BONUS
+    if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) {
+        b_bonus_wifi_event(true, false);
+        return;
+    }
+    if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
+        const wifi_event_sta_disconnected_t *event = event_data;
+        xEventGroupClearBits(network_events, WIFI_READY);
+        ESP_LOGW(TAG, "Wi-Fi disconnected (reason %u)", event->reason);
+        b_bonus_wifi_event(false, false);
+        return;
+    }
+    if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) b_bonus_wifi_event(false, true);
+#endif
     if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) {
         ESP_LOGI(TAG, "Wi-Fi started; connecting to hotspot");
         ESP_ERROR_CHECK(esp_wifi_connect());
@@ -168,8 +194,10 @@ void app_main(void)
 
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
+#ifndef CONFIG_INSPECTION_BONUS /* the bonus task starts Wi-Fi after restoring its sleep state */
     ESP_ERROR_CHECK(esp_wifi_start());
-    if (xTaskCreate(tcp_task, "inspection_tcp", 8192, NULL, 5,
+#endif
+    if (xTaskCreate(tcp_task, "inspection_tcp", INSPECTION_STACK, NULL, 5,
                     &inspection_task_handle) != pdPASS) {
         ESP_LOGE(TAG, "Cannot start TCP service task");
         return;

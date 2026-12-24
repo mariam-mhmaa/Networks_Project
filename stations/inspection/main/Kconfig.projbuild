@@ -39,6 +39,43 @@ menu "Inspection Station TCP"
         string "Inspection station broker password"
         depends on INSPECTION_CARRIER_MQTT
         default ""
+    config INSPECTION_BONUS
+        bool "Bonus: encrypted payloads, sleep, OTA and second hotspot"
+        depends on INSPECTION_CARRIER_MQTT
+        default n
+    if INSPECTION_BONUS
+    config INSPECTION_PAYLOAD_KEY
+        string "AES-256 key as 64 lowercase hexadecimal digits (private)"
+        default ""
+    config INSPECTION_SENSOR_GPIO
+        int "Sensor-OK input; connecting this pin to GND simulates a failed sensor"
+        range 4 33
+        default 27
+    config INSPECTION_IDLE_SECONDS
+        int "Sleep after this many seconds without work"
+        range 20 3600
+        default 120
+    config INSPECTION_SLEEP_SECONDS
+        int "Length of one inactivity sleep"
+        range 5 600
+        default 20
+    config INSPECTION_WIFI2_SSID
+        string "Second hotspot name (empty disables it)"
+        default ""
+    config INSPECTION_WIFI2_PASSWORD
+        string "Second hotspot password"
+        default ""
+    config INSPECTION_RELAY_HOST
+        string "MQTT relay reachable from the second hotspot"
+        default ""
+    config INSPECTION_RELAY_PORT
+        int "MQTT relay port"
+        range 1 65535
+        default 1883
+    config INSPECTION_RELAY_ROOT
+        string "Private topic prefix on the relay, ending in /"
+        default ""
+    endif
     config INSPECTION_MODBUS_PORT
         int "Inspection Modbus TCP port"
         depends on INSPECTION_CARRIER_MODBUS

@@ -18,6 +18,7 @@ def main():
     p.add_argument("--inspection-port", type=int)
     p.add_argument("--inspection-protocol", choices=PROFILES, default="tcp")
     p.add_argument("--inspection-ca", help="PEM CA for the gateway MQTT connection")
+    p.add_argument("--payload-key", help="bonus: file with the AES-256 key shared with B (MQTT inspection only)")
     p.add_argument("--operator-mqtt-host")
     p.add_argument("--operator-mqtt-port", type=int, default=1883)
     p.add_argument("--operator-mqtt-ca", help="PEM CA for TLS broker authentication")
@@ -36,13 +37,22 @@ def main():
     ports = (args.port, args.operator_mqtt_port, args.benchmark_broker_port, args.inspection_port)
     if any(port is not None and not 1 <= port <= 65535 for port in ports):
         p.error("Ports must be in 1..65535")
+    if args.payload_key and args.inspection_protocol != "mqtt":
+        p.error("--payload-key requires --inspection-protocol mqtt")
+    cipher = None
+    if args.payload_key:
+        from gateway.inspection.secure import Cipher
+        cipher = Cipher.from_file(args.payload_key)
     capture = EventLog(args.serial_trace)
     factories = {"A": lambda: AClient(args.serial_port, log=capture.serial_logger()),
                  "B": lambda: make_inspection_client(args.inspection_protocol, args.inspection_host,
-                                                     args.inspection_port, ca=args.inspection_ca)}
+                                                     args.inspection_port, ca=args.inspection_ca, cipher=cipher)}
     core = BatchGateway(factories["A"](), factories["B"](), queue_capacity=1, full_policy="block", ledger_path=args.state_file)
     service = OperatorService(core, factories=factories, lease_s=args.operator_stale_seconds, evidence=capture)
     service.inspection_protocol = args.inspection_protocol
+    if cipher:
+        from .device import DeviceMonitor
+        service.device = DeviceMonitor(args.inspection_host, args.inspection_port or 1883, cipher)
     if args.benchmark_output:
         service.modes = Modes(args.serial_port, args.benchmark_output, station_host=args.benchmark_station_host,
                               broker_host=args.benchmark_broker_host, broker_port=args.benchmark_broker_port)

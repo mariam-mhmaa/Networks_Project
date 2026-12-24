@@ -84,6 +84,7 @@ class Link:
         self.host, self.port = host, port
         self.log = log or (lambda event, data: None)
         self.heartbeat_age = heartbeat_age
+        self.greeting_s = 1.0
         self.boot_id = None
         self.heartbeat = None
         self.last_heartbeat = 0.0
@@ -127,7 +128,7 @@ class Link:
             # A failed greeting is read below, so consume its exception exactly once.
             self.reader_task = asyncio.create_task(self._reader(reader, self.writer))
             try:
-                await asyncio.wait_for(asyncio.shield(self.ready), 1.0)
+                await asyncio.wait_for(asyncio.shield(self.ready), self.greeting_s)
             except BaseException:
                 await self._close_transport()
                 raise

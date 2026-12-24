@@ -37,6 +37,7 @@ class OperatorService:
         self.inspection_protocol = "tcp"
         self.mqtt_connected = False
         self.modes = None
+        self.device = None  # bonus: DeviceMonitor
         self.station_access = asyncio.Lock()
         self.evidence=evidence
         self.history = History(core.b.ledger)
@@ -481,7 +482,8 @@ class OperatorService:
         outcome = "none" if b.batch_id is None else "completed" if state == "Idle" and raw["inspection_complete"] else "incomplete" if state == "Idle" else "active"
         queued = [p["part_id"] for p in parts if p["status"] == "queued"]
         elapsed = self.ended_ms if self.ended_ms is not None else int((asyncio.get_running_loop().time()-self.started_at)*1000) if self.started_at is not None else 0
-        view = {"evidence":self.evidence.status() if self.evidence else None,
+        view = {"device": self.device.snapshot() if self.device else None,
+            "evidence":self.evidence.status() if self.evidence else None,
             "history_error": self.audit_error or self.history.error, "session_labels": dict(self.history.aliases),
             "gateway_display_id": self.history.label(self.gateway_id),
             "schema_version": 1, "type": "status", "simulation": self.simulation,
@@ -537,6 +539,7 @@ class OperatorService:
                     all(p.future.done() for p in self.core.b.parts.values()) and not self.core.active and not self.core.b.active and
                     all(self.core._ready(c) for c in (self.core.a, self.core.b.client))):
                     self.auto_close = asyncio.create_task(self._finish_batch())
+                await self._follow_planned_restart()
                 if now >= self._connect_after and not self.core.active and not self.core.b.active:
                     self._connect_after = now+2
                     async with self.station_access:
@@ -545,6 +548,24 @@ class OperatorService:
                                 if not client.link.fresh:
                                     try: await asyncio.wait_for(client.connect(), 3)
                                     except Exception as exc: client.link.log("connect_error",{"error":str(exc)})
+
+    async def _follow_planned_restart(self):
+        """B announced its own deep sleep or update. With no batch open there is
+        nothing to recover, so reconnect to its new boot without an operator."""
+        client = self.core.b.client
+        if (not self.device or not self.device.planned_restart or self.core.state != "IDLE" or
+                (self.modes and self.modes.state != "production") or
+                client.link.failure.__class__.__name__ != "Restarted"):
+            return
+        replacement = self.factories["B"]()
+        try:
+            async with self.station_access:
+                async with asyncio.timeout(8):
+                    await self._bind_idle_station("B", replacement)
+            self._observe("B", replacement)
+        except Exception as exc:
+            await replacement.close()
+            client.link.log("connect_error", {"error": str(exc)})
 
     async def _finish_batch(self):
         try:
@@ -561,6 +582,7 @@ class OperatorService:
                                     "CFG-GW-" + self.core.b.client.ids.session + "-0"])
         if self.audit_writer is None:
             self.audit_writer = asyncio.create_task(self._write_observations())
+        if self.device: self.device.start()
         self.monitor = asyncio.create_task(self._tick())
 
     async def shutdown(self):
@@ -569,6 +591,7 @@ class OperatorService:
         for task in jobs:
             if task: task.cancel()
         await asyncio.gather(*(t for t in jobs if t), return_exceptions=True)
+        if self.device: await self.device.close()
         await self.core.shutdown()
         if self.audit_writer:
             await self.audit_queue.join()

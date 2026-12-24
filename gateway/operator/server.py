@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from .service import AdmissionError
 
 ASSETS = Path(__file__).resolve().parents[2] / "operator_ui"
-PUBLIC_ASSETS = {"index.html", "app.js", "protocol.js", "transport.js", "cartoon.css", "toys.css", "toys.js", "motion.css", "motion.js", "integration.css"}
+PUBLIC_ASSETS = {"index.html", "app.js", "protocol.js", "transport.js", "cartoon.css", "toys.css", "toys.js", "motion.css", "motion.js", "integration.css", "station.css", "station.js"}
 
 
 def pairs(items):
@@ -77,6 +77,43 @@ def create_app(service, mqtt=None):
         if directory.is_symlink() or artifact.is_symlink() or not artifact.is_file():
             return JSONResponse({"error": "Unknown benchmark evidence"}, status_code=404)
         return FileResponse(artifact, filename=filename, headers={"Cache-Control": "no-store"})
+
+    def control(request):
+        """Station-care requests need the operator screen that holds control."""
+        if service.device is None:
+            raise AdmissionError("ESP32 B's bonus firmware is not in use", 404)
+        if not same_origin(request.headers.get("origin"), request.headers.get("host")):
+            raise AdmissionError("Use the same-origin operator screen", 403)
+        if not service.owner_live or request.headers.get("x-operator-id") != service.owner:
+            raise AdmissionError("Synchronize the controlling operator screen first")
+        if service.core.state != "IDLE" and request.url.path.endswith("/update"):
+            raise AdmissionError("Finish the open batch before updating")
+
+    @app.post("/api/station/update")
+    async def station_update(request: Request):
+        try:
+            control(request)
+            image = bytearray()
+            async for piece in request.stream():
+                image.extend(piece)
+                if len(image) > 0x1E0000: raise AdmissionError("Firmware is larger than B's slot", 413)
+            service.device.install(bytes(image))
+            return JSONResponse({"accepted": True}, status_code=202)
+        except AdmissionError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=exc.status)
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=409)
+
+    @app.post("/api/station/{name}")
+    async def station_command(name: str, request: Request):
+        try:
+            control(request)
+            service.device.command(name)
+            return JSONResponse({"accepted": True}, status_code=202)
+        except AdmissionError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=exc.status)
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=409)
 
     @app.post("/api/{action}")
     async def command(action: str, request: Request):

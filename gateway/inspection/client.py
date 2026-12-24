@@ -36,7 +36,7 @@ class BClient:
         # the transport adapter itself never starts a retry loop.
         for attempt in range(3):
             try:
-                await asyncio.wait_for(self.link.connect(), 1.0)
+                await asyncio.wait_for(self.link.connect(), getattr(self.link, "greeting_s", 1.0))
                 return dict(self.link.heartbeat)
             except (OSError, asyncio.IncompleteReadError, asyncio.TimeoutError):
                 if attempt == 2:
