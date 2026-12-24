@@ -136,7 +136,7 @@
   }
 
   /* ---------- Production line ---------- */
-  const tokens = new Map(); let tokenBatch = null, slotCount = 0;
+  const tokens = new Map(); let tokenBatch = null, slotCount = 0, lastPart;
   function token(p) {
     let t = tokens.get(p.part_id);
     if (!t) { t = el('button', {class: 'token', type: 'button', onclick: () => inspectPart(p.part_id)}, String(p.part_id)); tokens.set(p.part_id, t); }
@@ -144,7 +144,7 @@
     t.setAttribute('aria-label', `Part ${p.part_id}, ${words(p.status)}`); return t;
   }
   function line() {
-    const s = status, q = s.queue;
+    const s = status, q = s.queue, kept = s.batch.outcome === 'active' ? q.reserved : q.size;
     if (tokenBatch !== s.batch.id) { tokens.forEach(t => t.remove()); tokens.clear(); tokenBatch = s.batch.id; }
     if (slotCount !== q.capacity) { slotCount = q.capacity; tokens.forEach(t => t.parentNode?.parentNode === $('slots') && t.remove()); $('slots').replaceChildren(...Array.from({length: slotCount}, () => el('div'))); }
     const moves = [];
@@ -165,13 +165,14 @@
       const to = t.getBoundingClientRect();
       if (to.width) t.animate([{transform: `translate(${from.x - to.x}px,${from.y - to.y}px)`}, {transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)'});
     }
-    slots.forEach((n, i) => n.classList.toggle('held', i >= q.size && i < q.reserved));
+    slots.forEach((n, i) => n.classList.toggle('held', i >= q.size && i < kept));
     const c = s.counts, open = s.parts.filter(p => ['unresolved', 'uninspected', 'not_started'].includes(p.status)).length, running = live && s.state === 'Running';
     text('queueSize', `${q.size} of ${q.capacity} used`); text('passed', c.passed); text('failed', c.failed); text('progress', s.batch.target ? `${c.inspected} of ${s.batch.target} inspected` : '');
-    text('queueWhat', q.reserved > q.size ? 'Dashed place: kept for the part being made' : q.size === q.capacity ? 'Queue is full' : q.full_policy === 'fault' ? 'A full queue raises a fault' : 'Production waits when the queue is full');
+    text('queueWhat', kept > q.size ? 'Dashed place: kept for the part being made' : q.size === q.capacity ? 'Queue is full' : q.full_policy === 'fault' ? 'A full queue raises a fault' : 'Production waits when the queue is full');
     $('openHead').hidden = !open; text('openCount', open);
     $('pipe1').classList.toggle('flow', running && s.stations.production.busy); $('pipe2').classList.toggle('flow', running && q.size > 0 && s.stations.inspection.busy); $('pipe3').classList.toggle('flow', running && s.stations.inspection.busy);
     text('viaB', s.device ? 'MQTT over Wi-Fi, AES-256-GCM encrypted' : ({tcp: 'Custom TCP over Wi-Fi', mqtt: 'MQTT over Wi-Fi', modbus: 'Modbus TCP over Wi-Fi'}[s.inspection_protocol] || 'Wi-Fi'));
+    const newest = s.parts.at(-1)?.part_id; if (newest !== lastPart) { lastPart = newest; rule(); }
     const rows = liveRows(); figures(rows); gantt($('gantt'), rows, s.state === 'Running' && live);
     if (s.batch.id && s.settings && shownBatch !== s.batch.id) { shownBatch = s.batch.id; for (const k of ['batch_size', 'production_time_ms', 'inspection_time_ms', 'N', 'K']) $(k).value = s.settings[k]; $('queue_capacity').value = q.capacity; $('full_policy').value = q.full_policy; rule(); }
   }
