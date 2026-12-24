@@ -14,7 +14,7 @@ Checked on 24 December 2026 against the assignment brief. "Verified" means the e
 | VI. Four states and batch completion | Recorded; completion verified | J01–J05, J08, J09 |
 | VII. Delivery, acceptance and completion kept separate | Verified | All 148 station operations in Batches 25–35 hold three separate events. Retries: test suites and J09 |
 | VIII. No duplicate execution | Verified for commands; recorded for jobs | Repeated MQTT Start made one batch. J06: B's execution count stayed at 29 |
-| IX. Disconnection and stale data | Recorded | J08, J09, Batch 19 |
+| IX. Disconnection and stale data | Verified for B; recorded for the operator | Batch 36 (J10), J08, J09, Batch 19 |
 | X. MQTT authentication and validation | Verified | Refusals from the separate laptop, with broker and gateway logs |
 | XI. Simple simulation | Verified | Timers, counters and software states only |
 
@@ -52,8 +52,8 @@ The raw inspection comparison files (`inspection-output/`) were supplied on 24 D
 
 ## Known limits
 
-- **J10**, taking only B off Wi-Fi without restarting it, was not shown. It is the team's own extra test. The brief's requirement IX is covered by J08, J09 and Batch 19.
-- B was offline during the final wireless pilots because the phone hotspot appears to allow three clients.
+- **J10**, taking only B off Wi-Fi without restarting it, passed for a job in progress (Batch 36). The idle case was not run. This is the team's own extra test.
+- The phone hotspot appears to allow three clients, so A, B and both laptops cannot all use it. A [follow-up run](system-integration-final-network.md#follow-up-tests-on-24-december-2026) tested all six profiles with both boards online.
 
 ## Test suites run for this audit
 

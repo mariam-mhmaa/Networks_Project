@@ -16,7 +16,7 @@ This report covers the last network migration and the acceptance run from the se
 
 The hotspot refused B with Wi-Fi reason 5 (`WIFI_REASON_ASSOC_TOOMANY`) while both laptops and a third device were connected. B joined after that device left. A then could not join while both laptops and B were connected, and joined 52 seconds after B was taken off the network. The observations fit a limit of three clients. The phone does not report its limit.
 
-Production needs three clients because A uses USB. For Benchmark mode, a lab helper (`b-auto.py`) holds B in reset over `COM5` so that A can use its place, and releases B when the gateway leaves Benchmark mode. **B was therefore offline during every wireless benchmark on this network.** The benchmarks address A only. B returns with a new boot ID, and the gateway requires an explicit "Confirm restarted B" before the next batch. No firmware or gateway source was changed for this.
+Production needs three clients because A uses USB. For Benchmark mode, a lab helper (`b-auto.py`) holds B in reset over `COM5` so that A can use its place, and releases B when the gateway leaves Benchmark mode. **B was therefore offline during the wireless pilots run from the operator laptop.** The [later retest](#follow-up-tests-on-24-december-2026) kept both boards online. The benchmarks address A only. B returns with a new boot ID, and the gateway requires an explicit "Confirm restarted B" before the next batch. No firmware or gateway source was changed for this.
 
 The gateway laptop's own hotspot was started briefly during the migration and then abandoned at the operator's request. No client joined it. Both boards were written with their older images for that network and then restored to the `roaa` images.
 
@@ -93,10 +93,48 @@ Frame numbers refer to `private/joint-original.pcapng`, SHA-256 `f62003456818028
 | Authorized Start, acknowledgement, result | 128863, 128865, 128901 |
 | Repeated Start, acknowledgement, result | 128926, 128947, 128958 |
 
+## Follow-up tests on 24 December 2026
+
+Both tests used the same firmware, gateway session and hotspot. The operator laptop was off the hotspot, so A and B could both connect. Commands came from the gateway laptop. Times are UTC.
+
+### Wireless benchmark with B online
+
+Each profile sent 200 messages of 16 bytes at 10 messages/s. B kept one boot ID, the gateway reported it connected in all 175 samples, and it answered 156 of 175 pings with never more than one miss in a row.
+
+| Profile | On time | Mean RTT | P95 RTT |
+| --- | ---: | ---: | ---: |
+| USB serial | 200/200 | 8.9 ms | 10.2 ms |
+| TCP | 200/200 | 32.8 ms | 101.4 ms |
+| UDP | 200/200 | 46.7 ms | 110.3 ms |
+| MQTT QoS 0 | 199/200 | 119.1 ms | 181.0 ms |
+| MQTT QoS 1 | 175/200 | 140.5 ms | 308.0 ms |
+| Modbus TCP | 194/200 | 51.8 ms | 115.1 ms |
+
+Modbus left 5 requests unsent. No profile lost a message. TCP started more than 60 seconds after A joined. These are single runs and do not replace the 216-run campaign.
+
+### J10: B alone loses Wi-Fi
+
+B was powered from a second laptop with its Wi-Fi off and carried out of hotspot range during Batch 36 (40 parts, 1,000/5,000 ms, N=3, K=-1, capacity 2). The phone and the gateway laptop stayed in place.
+
+| Time | Observation |
+| --- | --- |
+| 00:08:30 | B unreachable while inspecting part 152. The gateway entered Fault: `B disconnected or heartbeat became stale` |
+| 00:08:33 | Part 152 marked unresolved. Parts 153 and 154 stayed queued and no new work was sent |
+| 00:10:04 | B connected again with the same boot ID, `68a67137312da15138e19dddafb36e14`. The gateway stayed in Fault |
+| 00:11:41 | "Check saved results" recovered part 152 as PASS under its original job ID, with one request attempt |
+| 00:11:45 | "Continue remaining parts" resumed the same batch |
+| 00:13:48 | Batch complete: 40 inspected, 27 PASS, 13 FAIL |
+
+A stayed connected throughout. The hotspot missed one of 825 pings. All 40 parts (IDs 137–176) have one inspection job each, and every verdict matches B's rule. B's serial log was not recorded because it was away from the gateway laptop, so the same-boot evidence is the boot ID in its messages.
+
+J10 also describes a disconnection while B is idle. That case was not run.
+
+Evidence is in `final/`: `j10-000357.jsonl`, `j10-final-status.json`, `b-online-000331.json` and `ledger-after-j10.sqlite3` (4,328 events, integrity check passed).
+
 ## Final state and remaining limits
 
-The run ended in Production Idle with both stations ready, no open work and no controlling operator. The final ledger backup passed its integrity check (3,549 events, SHA-256 `0cd559878b40076c44e0452aa18ab2c9bcff9e3b064c7d8d1f4ac9b8883eebfd`). The accepted campaign and inspection archives still match their recorded checksums.
+The 23 December run ended in Production Idle with both stations ready, no open work and no controlling operator. The final ledger backup passed its integrity check (3,549 events, SHA-256 `0cd559878b40076c44e0452aa18ab2c9bcff9e3b064c7d8d1f4ac9b8883eebfd`). The accepted campaign and inspection archives still match their recorded checksums.
 
-- **J10 remains blocked.** Disconnecting only B's Wi-Fi and recovering on the same boot has not been shown. Holding B in reset restarts it and is not a substitute.
+- **J10 is covered for an accepted job, not for an idle station.** See the follow-up tests below.
 - The capacity Fault and Stop (Batch 18) and the operator Wi-Fi loss (Batch 19) were shown from the separate laptop on the Windows hotspot. They were not repeated here.
 - A second-laptop screenshot of the stale screen during the Wi-Fi loss was not captured.
