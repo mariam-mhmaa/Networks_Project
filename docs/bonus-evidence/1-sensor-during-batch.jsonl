@@ -1,0 +1,39 @@
+{"t": 0.31, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": null}
+{"t": 0.51, "kind": "step", "step": "state:awake:20"}
+{"t": 0.51, "kind": "step", "step": "hold:3"}
+{"t": 3.53, "kind": "step", "step": "cmd:recover_b"}
+{"t": 3.6, "kind": "command", "name": "recover_b", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 4.12, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": null}
+{"t": 4.15, "kind": "outcome", "name": "recover_b", "phase": "completed", "result": "Idle station new boot confirmed; next Start creates a new batch"}
+{"t": 4.15, "kind": "step", "step": "ready:20"}
+{"t": 4.15, "kind": "step", "step": "start:12"}
+{"t": 4.15, "kind": "command", "name": "start", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 4.71, "kind": "status", "state": "Running", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": null}
+{"t": 4.77, "kind": "outcome", "name": "start", "phase": "completed", "result": "Both station configurations confirmed; this batch is Running"}
+{"t": 4.77, "kind": "step", "step": "produced:4"}
+{"t": 7.73, "kind": "step", "step": "do:sensor_fail"}
+{"t": 7.74, "kind": "care", "name": "sensor_fail", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 7.74, "kind": "step", "step": "state:sensor_failed:10"}
+{"t": 7.91, "kind": "status", "state": "Running", "ready": true, "B_link": true, "B_awake": true, "B_state": "sensor_failed", "reason": "power_on", "started_after": "power_on", "sensor": "failed", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": null}
+{"t": 7.91, "kind": "step", "step": "fault:15"}
+{"t": 8.87, "kind": "status", "state": "Running", "ready": true, "B_link": true, "B_awake": false, "B_state": "sleeping", "reason": "sensor_failure", "started_after": "power_on", "sensor": "failed", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": null}
+{"t": 12.12, "kind": "status", "state": "Fault", "ready": false, "B_link": false, "B_awake": false, "B_state": "sleeping", "reason": "sensor_failure", "started_after": "power_on", "sensor": "failed", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": "B disconnected or heartbeat became stale"}
+{"t": 12.12, "kind": "step", "step": "state:sleeping:20"}
+{"t": 12.12, "kind": "step", "step": "do:sensor_repair"}
+{"t": 12.13, "kind": "care", "name": "sensor_repair", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 12.13, "kind": "step", "step": "state:awake:40"}
+{"t": 21.11, "kind": "status", "state": "Fault", "ready": false, "B_link": false, "B_awake": true, "B_state": "sensor_failed", "reason": "power_on", "started_after": "power_on", "sensor": "failed", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": "B disconnected or heartbeat became stale"}
+{"t": 21.33, "kind": "status", "state": "Fault", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": "B disconnected or heartbeat became stale"}
+{"t": 21.36, "kind": "step", "step": "link:20"}
+{"t": 21.36, "kind": "step", "step": "hold:2"}
+{"t": 23.37, "kind": "step", "step": "cmd:reconcile"}
+{"t": 23.38, "kind": "command", "name": "reconcile", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 23.56, "kind": "outcome", "name": "reconcile", "phase": "completed", "result": "Read-only result lookup finished; dispatch remains held until explicit recovery"}
+{"t": 23.56, "kind": "step", "step": "cmd:continue"}
+{"t": 23.56, "kind": "command", "name": "continue", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 23.73, "kind": "status", "state": "Running", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": null}
+{"t": 23.73, "kind": "outcome", "name": "continue", "phase": "completed", "result": "Guarded continuation established; remaining original-target parts may proceed"}
+{"t": 23.73, "kind": "step", "step": "finish:50"}
+{"t": 32.17, "kind": "status", "state": "Idle", "ready": false, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "be8e6231", "fault": null}
+{"t": 32.21, "kind": "batch", "id": "BATCH-GW-f1c07e9a75da4067881432864d3972f2", "display_id": "Batch 5", "target": 12, "outcome": "completed", "elapsed_ms": 27828, "counts": {"produced": 12, "inspected": 12, "passed": 9, "failed": 3, "unresolved": 0, "unstarted": 0, "not_inspected": 0}}
+{"t": 32.21, "kind": "DONE", "events": ["Sensor repaired; B takes work again", "Sensor failure reported; B takes no new work", "B is back \u00b7 hotspot A", "Operator cleared the simulated failure", "B sleeps 10 s: sensor failure", "Sensor failure reported; B takes no new work", "Operator simulated a sensor failure", "B started after power on \u00b7 firmware 2.0.0 \u00b7 hotspot A", "B started after power on \u00b7 firmware 2.0.0 \u00b7 hotspot A", "Sensor repaired; B takes work again", "Sensor failure reported; B takes no new work", "B is back \u00b7 hotspot A", "Operator cleared the simulated failure", "B sleeps 10 s: sensor failure", "Sensor failure reported; B takes no new work", "Operator simulated a sensor failure", "Sensor repaired; B takes work again", "Sensor failure reported; B takes no new work", "B started after sensor failure \u00b7 firmware 2.0.0 \u00b7 hotspot A", "Operator cleared the simulated failure", "B sleeps 10 s: sensor failure", "Sensor failure reported; B takes no new work", "Operator simulated a sensor failure", "B started after inactivity \u00b7 firmware 2.0.0 \u00b7 hotspot A", "B sleeps 20 s: inactivity", "Operator asked B to sleep now", "B started after power on \u00b7 firmware 2.0.0 \u00b7 hotspot A"]}

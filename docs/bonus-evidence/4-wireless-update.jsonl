@@ -1,0 +1,44 @@
+{"t": 0.31, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "failed", "boot": "df1b6b8b", "fault": null}
+{"t": 0.51, "kind": "step", "step": "state:awake:60"}
+{"t": 0.51, "kind": "step", "step": "do:stay_awake"}
+{"t": 0.56, "kind": "care", "name": "stay_awake", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 0.56, "kind": "step", "step": "recover:45"}
+{"t": 0.56, "kind": "step", "step": "update:../batch5k-network-migration-20261223-215557Z/private/A/out/mct431_benchmark_a.bin"}
+{"t": 0.57, "kind": "update", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 1.18, "kind": "updated", "state": "failed", "progress": 0, "from": "2.0.0", "error": "wrong firmware"}
+{"t": 1.18, "kind": "step", "step": "ready:20"}
+{"t": 1.18, "kind": "step", "step": "update:private/B/b-2.9.9-broken.bin"}
+{"t": 1.23, "kind": "update", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 1.32, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "sending", "boot": "df1b6b8b", "fault": null}
+{"t": 1.52, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "updating", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "sending", "boot": "df1b6b8b", "fault": null}
+{"t": 31.22, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "updating", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "restarting", "boot": "df1b6b8b", "fault": null}
+{"t": 31.98, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "restarting", "boot": "df1b6b8b", "fault": null}
+{"t": 36.38, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "restarting", "boot": "df1b6b8b", "fault": null}
+{"t": 38.0, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": false, "B_state": "awake", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "restarting", "boot": "df1b6b8b", "fault": null}
+{"t": 67.54, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "failed", "boot": "5c51aeff", "fault": null}
+{"t": 67.6, "kind": "updated", "state": "failed", "progress": 100, "from": "2.0.0", "error": "B returned with its previous firmware"}
+{"t": 67.6, "kind": "step", "step": "state:awake:60"}
+{"t": 67.6, "kind": "step", "step": "do:stay_awake"}
+{"t": 67.61, "kind": "care", "name": "stay_awake", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 67.61, "kind": "step", "step": "recover:45"}
+{"t": 67.61, "kind": "command", "name": "recover_b", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 67.95, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "failed", "boot": "5c51aeff", "fault": null}
+{"t": 67.98, "kind": "outcome", "name": "recover_b", "phase": "completed", "result": "Idle station new boot confirmed; next Start creates a new batch"}
+{"t": 67.98, "kind": "step", "step": "ready:20"}
+{"t": 67.98, "kind": "step", "step": "update:private/B/b-2.1.0.bin"}
+{"t": 68.0, "kind": "update", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 68.17, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "updating", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "sending", "boot": "5c51aeff", "fault": null}
+{"t": 92.58, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "updating", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "restarting", "boot": "5c51aeff", "fault": null}
+{"t": 93.55, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "ota_0", "update": "restarting", "boot": "5c51aeff", "fault": null}
+{"t": 97.73, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "update", "sensor": "ok", "hotspot": "A", "fw": "2.1.0", "slot": "ota_1", "update": "installed", "boot": "2e8175a5", "fault": null}
+{"t": 97.73, "kind": "updated", "state": "installed", "progress": 100, "from": "2.0.0", "to": "2.1.0"}
+{"t": 97.73, "kind": "step", "step": "ready:30"}
+{"t": 98.33, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "update", "sensor": "ok", "hotspot": "A", "fw": "2.1.0", "slot": "ota_1", "update": "installed", "boot": "2e8175a5", "fault": null}
+{"t": 98.36, "kind": "step", "step": "start:6"}
+{"t": 98.36, "kind": "command", "name": "start", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 99.09, "kind": "status", "state": "Running", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "update", "sensor": "ok", "hotspot": "A", "fw": "2.1.0", "slot": "ota_1", "update": "installed", "boot": "2e8175a5", "fault": null}
+{"t": 99.15, "kind": "outcome", "name": "start", "phase": "completed", "result": "Both station configurations confirmed; this batch is Running"}
+{"t": 99.15, "kind": "step", "step": "finish:40"}
+{"t": 106.22, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "update", "sensor": "ok", "hotspot": "A", "fw": "2.1.0", "slot": "ota_1", "update": "installed", "boot": "2e8175a5", "fault": null}
+{"t": 106.28, "kind": "batch", "id": "BATCH-GW-c1039139109f426aa5eb461245130271", "display_id": "Batch 6", "target": 6, "outcome": "completed", "elapsed_ms": 7671, "counts": {"produced": 6, "inspected": 6, "passed": 5, "failed": 1, "unresolved": 0, "unstarted": 0, "not_inspected": 0}}
+{"t": 106.28, "kind": "DONE", "events": ["Update confirmed: 2.0.0 \u2192 2.1.0 (ota_1)", "B started after update \u00b7 firmware 2.1.0 \u00b7 hotspot A", "Wireless update started: 844 KB", "Operator asked B to wake / stay awake", "Update stopped: B returned with its previous firmware", "B started after power on \u00b7 firmware 2.0.0 \u00b7 hotspot A", "Wireless update started: 844 KB", "Update stopped: wrong firmware", "Wireless update started: 779 KB", "Operator asked B to wake / stay awake", "Update stopped: wrong firmware", "Wireless update started: 779 KB", "Operator asked B to wake / stay awake", "B started after inactivity \u00b7 firmware 2.0.0 \u00b7 hotspot A", "B sleeps 20 s: inactivity", "B started after inactivity \u00b7 firmware 2.0.0 \u00b7 hotspot A"]}

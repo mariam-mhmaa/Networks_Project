@@ -1,6 +1,7 @@
 # Bonus 1: safe idle and sleep design
 
-Status: design only. Do not enable power management, change firmware, or flash
+Status: early design notes, kept for reference. The implemented version is in
+[bonus.md](bonus.md). At the time: do not enable power management, change firmware, or flash
 either board before joint mandatory-system acceptance. The TA notes supplied
 by the user, [page 1](../reference/Notes_261222_082208.pdf), ask for automatic
 Idle/Deep Sleep after sensor failure, network loss or prolonged inactivity,

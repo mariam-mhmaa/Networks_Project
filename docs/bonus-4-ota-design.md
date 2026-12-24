@@ -1,6 +1,7 @@
 # Bonus 4: OTA design and flash budget
 
-Status: design only. No firmware, sdkconfig, partition table or bootloader is
+Status: early design notes, kept for reference; the implemented version is in
+[bonus.md](bonus.md). At the time: no firmware, sdkconfig, partition table or bootloader is
 changed or flashed. The [TA notes, page 2](../reference/Notes_261222_082208.pdf)
 require wireless firmware updates without a physical USB connection. Initial
 OTA-capable provisioning is a separate later operation; the demonstration

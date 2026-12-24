@@ -1,0 +1,48 @@
+{"t": 2.34, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "09742bbf", "fault": null}
+{"t": 2.56, "kind": "step", "step": "ready:40"}
+{"t": 2.92, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "09742bbf", "fault": null}
+{"t": 2.98, "kind": "step", "step": "start:8"}
+{"t": 3.06, "kind": "command", "name": "start", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 3.52, "kind": "status", "state": "Running", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "09742bbf", "fault": null}
+{"t": 3.55, "kind": "outcome", "name": "start", "phase": "completed", "result": "Both station configurations confirmed; this batch is Running"}
+{"t": 3.55, "kind": "step", "step": "finish:60"}
+{"t": 12.72, "kind": "status", "state": "Idle", "ready": false, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "09742bbf", "fault": null}
+{"t": 12.72, "kind": "batch", "id": "BATCH-GW-0d6e1c388f1b4a548affb935d1696410", "display_id": "Batch 1", "target": 8, "outcome": "completed", "elapsed_ms": 9515, "counts": {"produced": 8, "inspected": 8, "passed": 6, "failed": 2, "unresolved": 0, "unstarted": 0, "not_inspected": 0}}
+{"t": 12.72, "kind": "step", "step": "do:sleep"}
+{"t": 12.73, "kind": "care", "name": "sleep", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 12.73, "kind": "step", "step": "state:sleeping:10"}
+{"t": 12.91, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": false, "B_state": "sleeping", "reason": "inactivity", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "09742bbf", "fault": null}
+{"t": 12.91, "kind": "step", "step": "state:awake:45"}
+{"t": 17.35, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": false, "B_state": "sleeping", "reason": "inactivity", "started_after": "power_on", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "09742bbf", "fault": null}
+{"t": 35.34, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "b2c737c9", "fault": null}
+{"t": 35.34, "kind": "step", "step": "ready:20"}
+{"t": 35.74, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "b2c737c9", "fault": null}
+{"t": 35.74, "kind": "step", "step": "start:4"}
+{"t": 35.75, "kind": "command", "name": "start", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 36.11, "kind": "status", "state": "Running", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "b2c737c9", "fault": null}
+{"t": 36.16, "kind": "outcome", "name": "start", "phase": "completed", "result": "Both station configurations confirmed; this batch is Running"}
+{"t": 36.16, "kind": "step", "step": "finish:40"}
+{"t": 41.21, "kind": "status", "state": "Idle", "ready": false, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "inactivity", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "b2c737c9", "fault": null}
+{"t": 41.26, "kind": "batch", "id": "BATCH-GW-b2f77eed4d934ea6bfcdf6e4408e86cb", "display_id": "Batch 2", "target": 4, "outcome": "completed", "elapsed_ms": 5296, "counts": {"produced": 4, "inspected": 4, "passed": 3, "failed": 1, "unresolved": 0, "unstarted": 0, "not_inspected": 0}}
+{"t": 41.26, "kind": "step", "step": "do:sensor_fail"}
+{"t": 41.27, "kind": "care", "name": "sensor_fail", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 41.27, "kind": "step", "step": "state:sensor_failed:10"}
+{"t": 41.59, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "sensor_failed", "reason": "power_on", "started_after": "inactivity", "sensor": "failed", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "b2c737c9", "fault": null}
+{"t": 41.59, "kind": "step", "step": "state:sleeping:15"}
+{"t": 42.6, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": false, "B_state": "sleeping", "reason": "sensor_failure", "started_after": "inactivity", "sensor": "failed", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "b2c737c9", "fault": null}
+{"t": 42.6, "kind": "step", "step": "do:sensor_repair"}
+{"t": 42.61, "kind": "care", "name": "sensor_repair", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 42.61, "kind": "step", "step": "state:awake:60"}
+{"t": 45.23, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": false, "B_state": "sleeping", "reason": "sensor_failure", "started_after": "inactivity", "sensor": "failed", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "b2c737c9", "fault": null}
+{"t": 54.98, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": true, "B_state": "sensor_failed", "reason": "power_on", "started_after": "sensor_failure", "sensor": "failed", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "1439633c", "fault": null}
+{"t": 55.18, "kind": "status", "state": "Idle", "ready": false, "B_link": false, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "sensor_failure", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "1439633c", "fault": null}
+{"t": 55.18, "kind": "step", "step": "ready:20"}
+{"t": 55.79, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "sensor_failure", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "1439633c", "fault": null}
+{"t": 55.79, "kind": "step", "step": "start:4"}
+{"t": 55.8, "kind": "command", "name": "start", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 56.16, "kind": "status", "state": "Running", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "sensor_failure", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "1439633c", "fault": null}
+{"t": 56.16, "kind": "outcome", "name": "start", "phase": "completed", "result": "Both station configurations confirmed; this batch is Running"}
+{"t": 56.16, "kind": "step", "step": "finish:40"}
+{"t": 61.44, "kind": "status", "state": "Idle", "ready": false, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "sensor_failure", "sensor": "ok", "hotspot": "A", "fw": "2.0.0", "slot": "factory", "update": "none", "boot": "1439633c", "fault": null}
+{"t": 61.49, "kind": "batch", "id": "BATCH-GW-c975ad337fb64b3e8585a512f6a28629", "display_id": "Batch 3", "target": 4, "outcome": "completed", "elapsed_ms": 5546, "counts": {"produced": 4, "inspected": 4, "passed": 3, "failed": 1, "unresolved": 0, "unstarted": 0, "not_inspected": 0}}
+{"t": 61.49, "kind": "DONE", "events": ["Sensor repaired; B takes work again", "Sensor failure reported; B takes no new work", "B started after sensor failure \u00b7 firmware 2.0.0 \u00b7 hotspot A", "Operator cleared the simulated failure", "B sleeps 10 s: sensor failure", "Sensor failure reported; B takes no new work", "Operator simulated a sensor failure", "B started after inactivity \u00b7 firmware 2.0.0 \u00b7 hotspot A", "B sleeps 20 s: inactivity", "Operator asked B to sleep now", "B started after power on \u00b7 firmware 2.0.0 \u00b7 hotspot A"]}

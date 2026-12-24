@@ -1,6 +1,6 @@
 # Milestone 2 requirements and evidence
 
-The [original assignment](../reference/MCT431%20Project%20Fall%2026.pdf) defines the mandatory requirements on pages 2–4 and the Milestone 2 additions on page 6. The [TA notes](../reference/Notes_261222_082208.pdf) list five bonuses. Deep sleep and OTA have design notes. Isolated-network communication, end-to-end payload encryption and a professional dashboard remain bonus work.
+The [original assignment](../reference/MCT431%20Project%20Fall%2026.pdf) defines the mandatory requirements on pages 2–4 and the Milestone 2 additions on page 6. The [TA notes](../reference/Notes_261222_082208.pdf) list five bonuses. Sleep, payload encryption, wireless update and the interactive dashboard are implemented; see [bonus.md](bonus.md). Isolated-network communication is not claimed.
 
 The physical baseline below comes from the [joint Batch 5J report](system-integration-physical-acceptance.md), the [inspection comparison](inspection-physical-results.md), and the accepted Batch 5V campaign under `build/batch5v-com3-20261222-153331Z/`. The [distributed acceptance report](system-integration-distributed-acceptance.md) records separate-PC coverage on the Windows hotspot. The [final network report](system-integration-final-network.md) records the completed separate-PC acceptance and the remaining limits. The [software baseline](system-integration-readiness.md) contains reproducible suite commands. Fixture results represent software verification.
 

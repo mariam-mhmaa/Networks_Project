@@ -1,0 +1,14 @@
+{"t": 0.63, "kind": "status", "state": "Idle", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "network_lost", "sensor": "ok", "hotspot": "A", "fw": "2.1.0", "slot": "ota_1", "update": "none", "boot": "d5cb70b0", "fault": null}
+{"t": 0.87, "kind": "step", "step": "state:awake:40"}
+{"t": 0.87, "kind": "step", "step": "do:stay_awake"}
+{"t": 1.0, "kind": "care", "name": "stay_awake", "code": 202, "body": "{\"accepted\":true}"}
+{"t": 1.0, "kind": "step", "step": "recover:20"}
+{"t": 1.0, "kind": "step", "step": "ready:20"}
+{"t": 1.0, "kind": "step", "step": "start:12"}
+{"t": 1.02, "kind": "command", "name": "start", "code": 202, "message": "Registered and accepted; completion will be reported separately"}
+{"t": 1.39, "kind": "status", "state": "Running", "ready": true, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "network_lost", "sensor": "ok", "hotspot": "A", "fw": "2.1.0", "slot": "ota_1", "update": "none", "boot": "d5cb70b0", "fault": null}
+{"t": 1.45, "kind": "outcome", "name": "start", "phase": "completed", "result": "Both station configurations confirmed; this batch is Running"}
+{"t": 1.45, "kind": "step", "step": "finish:30"}
+{"t": 14.63, "kind": "status", "state": "Idle", "ready": false, "B_link": true, "B_awake": true, "B_state": "awake", "reason": "power_on", "started_after": "network_lost", "sensor": "ok", "hotspot": "A", "fw": "2.1.0", "slot": "ota_1", "update": "none", "boot": "d5cb70b0", "fault": null}
+{"t": 14.66, "kind": "batch", "id": "BATCH-GW-561fcd8aebff451ea85b3741fcd52022", "display_id": "Batch 9", "target": 12, "outcome": "completed", "elapsed_ms": 13469, "counts": {"produced": 12, "inspected": 12, "passed": 9, "failed": 3, "unresolved": 0, "unstarted": 0, "not_inspected": 0}}
+{"t": 14.66, "kind": "DONE", "events": ["Operator asked B to wake / stay awake", "B started after network lost \u00b7 firmware 2.1.0 \u00b7 hotspot A"]}

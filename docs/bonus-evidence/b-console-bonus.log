@@ -1,0 +1,145 @@
+02:56:12 W (119953) bonus: deep sleep for 20000 ms: inactivity
+02:56:32 I (691) bonus: firmware 2.0.0 from factory; started after inactivity; 1 sleeps
+02:56:32 I (731) bonus: joining hotspot A (attempt 1)
+02:56:41 W (9821) bonus: deep sleep for 10000 ms: sensor_failure
+02:56:52 I (691) bonus: firmware 2.0.0 from factory; started after sensor_failure; 2 sleeps
+02:56:52 I (731) bonus: joining hotspot A (attempt 1)
+02:57:10 W (19171) bonus: light sleep for 10000 ms: sensor_failure
+02:57:20 I (19231) bonus: joining hotspot A (attempt 1)
+02:57:20 I (19241) bonus: joining hotspot A (attempt 2)
+02:57:21 I (20251) bonus: joining hotspot A (attempt 3)
+03:01:11 I (693) bonus: firmware 2.0.0 from factory; started after power_on; 0 sleeps
+03:01:11 I (793) bonus: joining hotspot A (attempt 1)
+03:01:26 W (16053) bonus: light sleep for 10000 ms: sensor_failure
+03:01:36 I (16123) bonus: joining hotspot A (attempt 1)
+03:01:36 I (16133) bonus: joining hotspot A (attempt 2)
+03:01:37 I (17143) bonus: joining hotspot A (attempt 3)
+03:03:49 W (149233) bonus: deep sleep for 20000 ms: inactivity
+03:04:10 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 2 sleeps
+03:04:10 I (733) bonus: joining hotspot A (attempt 1)
+03:04:25 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:04:46 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 3 sleeps
+03:04:46 I (733) bonus: joining hotspot A (attempt 1)
+03:05:01 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:05:22 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 4 sleeps
+03:05:22 I (733) bonus: joining hotspot A (attempt 1)
+03:05:37 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:05:58 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 5 sleeps
+03:05:58 I (733) bonus: joining hotspot A (attempt 1)
+03:06:14 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:06:34 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 6 sleeps
+03:06:34 I (733) bonus: joining hotspot A (attempt 1)
+03:06:50 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:07:10 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 7 sleeps
+03:07:10 I (733) bonus: joining hotspot A (attempt 1)
+03:07:26 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:07:46 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 8 sleeps
+03:07:46 I (733) bonus: joining hotspot A (attempt 1)
+03:08:02 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:08:22 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 9 sleeps
+03:08:22 I (733) bonus: joining hotspot A (attempt 1)
+03:08:38 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:08:58 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 10 sleeps
+03:08:58 I (733) bonus: joining hotspot A (attempt 1)
+03:09:14 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:09:34 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 11 sleeps
+03:09:34 I (733) bonus: joining hotspot A (attempt 1)
+03:09:50 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:10:10 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 12 sleeps
+03:10:10 I (733) bonus: joining hotspot A (attempt 1)
+03:10:26 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:10:46 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 13 sleeps
+03:10:46 I (733) bonus: joining hotspot A (attempt 1)
+03:11:02 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:11:22 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 14 sleeps
+03:11:22 I (733) bonus: joining hotspot A (attempt 1)
+03:11:38 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:11:58 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 15 sleeps
+03:11:58 I (733) bonus: joining hotspot A (attempt 1)
+03:12:14 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:12:34 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 16 sleeps
+03:12:34 I (733) bonus: joining hotspot A (attempt 1)
+03:12:50 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:13:10 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 17 sleeps
+03:13:10 I (733) bonus: joining hotspot A (attempt 1)
+03:13:26 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:13:46 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 18 sleeps
+03:13:47 I (733) bonus: joining hotspot A (attempt 1)
+03:14:02 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:14:23 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 19 sleeps
+03:14:23 I (733) bonus: joining hotspot A (attempt 1)
+03:14:38 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:14:59 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 20 sleeps
+03:14:59 I (733) bonus: joining hotspot A (attempt 1)
+03:15:14 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:15:35 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 21 sleeps
+03:15:35 I (733) bonus: joining hotspot A (attempt 1)
+03:15:50 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:16:11 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 22 sleeps
+03:16:11 I (733) bonus: joining hotspot A (attempt 1)
+03:16:26 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:16:47 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 23 sleeps
+03:16:47 I (733) bonus: joining hotspot A (attempt 1)
+03:17:02 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:17:23 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 24 sleeps
+03:17:23 I (733) bonus: joining hotspot A (attempt 1)
+03:17:39 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:17:59 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 25 sleeps
+03:17:59 I (733) bonus: joining hotspot A (attempt 1)
+03:18:15 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:18:35 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 26 sleeps
+03:18:35 I (733) bonus: joining hotspot A (attempt 1)
+03:18:51 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:19:11 I (693) bonus: firmware 2.0.0 from factory; started after inactivity; 27 sleeps
+03:19:11 I (733) bonus: joining hotspot A (attempt 1)
+03:19:27 W (16303) bonus: deep sleep for 20000 ms: inactivity
+03:22:49 W (121298) bonus: deep sleep for 20000 ms: inactivity
+03:23:09 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 1 sleeps
+03:23:09 I (717) bonus: joining hotspot A (attempt 1)
+03:23:25 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:23:45 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 2 sleeps
+03:23:45 I (717) bonus: joining hotspot A (attempt 1)
+03:24:01 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:24:21 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 3 sleeps
+03:24:21 I (717) bonus: joining hotspot A (attempt 1)
+03:24:37 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:24:57 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 4 sleeps
+03:24:57 I (717) bonus: joining hotspot A (attempt 1)
+03:25:13 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:25:33 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 5 sleeps
+03:25:33 I (717) bonus: joining hotspot A (attempt 1)
+03:25:49 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:26:09 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 6 sleeps
+03:26:09 I (717) bonus: joining hotspot A (attempt 1)
+03:26:25 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:26:45 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 7 sleeps
+03:26:45 I (717) bonus: joining hotspot A (attempt 1)
+03:27:01 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:27:21 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 8 sleeps
+03:27:21 I (717) bonus: joining hotspot A (attempt 1)
+03:27:37 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:27:57 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 9 sleeps
+03:27:57 I (717) bonus: joining hotspot A (attempt 1)
+03:28:13 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:28:33 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 10 sleeps
+03:28:33 I (717) bonus: joining hotspot A (attempt 1)
+03:28:49 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:29:09 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 11 sleeps
+03:29:09 I (717) bonus: joining hotspot A (attempt 1)
+03:29:25 W (16287) bonus: deep sleep for 20000 ms: inactivity
+03:29:45 I (677) bonus: firmware 2.0.0 from ota_0; started after inactivity; 12 sleeps
+03:29:45 I (717) bonus: joining hotspot A (attempt 1)
+03:29:49 W (3927) bonus: update refused/stopped: wrong_firmware
+03:30:08 W (23037) bonus: update refused/stopped: wrong_firmware
+03:30:41 I (714) bonus: firmware 2.9.9-broken from ota_1; started after update; 0 sleeps
+03:30:41 I (914) bonus: joining hotspot A (attempt 1)
+03:31:11 E (31324) bonus: new firmware cannot reach the gateway; returning to the previous one
+03:31:12 I (679) bonus: firmware 2.0.0 from ota_0; started after power_on; 0 sleeps
+03:31:12 I (809) bonus: joining hotspot A (attempt 1)
+03:31:42 I (714) bonus: firmware 2.1.0 from ota_1; started after update; 0 sleeps
+03:31:42 I (884) bonus: joining hotspot A (attempt 1)
+03:32:33 W (51864) bonus: light sleep for 10000 ms: network_lost
+03:32:43 I (51934) bonus: joining hotspot A (attempt 1)
+03:33:34 W (103114) bonus: deep sleep for 10000 ms: network_lost
+03:33:45 I (679) bonus: firmware 2.1.0 from ota_1; started after network_lost; 2 sleeps
+03:33:45 I (719) bonus: joining hotspot A (attempt 1)
