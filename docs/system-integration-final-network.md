@@ -127,14 +127,24 @@ B was powered from a second laptop with its Wi-Fi off and carried out of hotspot
 
 A stayed connected throughout. The hotspot missed one of 825 pings. All 40 parts (IDs 137–176) have one inspection job each, and every verdict matches B's rule. B's serial log was not recorded because it was away from the gateway laptop, so the same-boot evidence is the boot ID in its messages.
 
-J10 also describes a disconnection while B is idle. That case was not run.
+### J10: idle disconnection
 
-Evidence is in `final/`: `j10-000357.jsonl`, `j10-final-status.json`, `b-online-000331.json` and `ledger-after-j10.sqlite3` (4,328 events, integrity check passed).
+The same method was repeated with no batch running, on the same boot of B.
+
+| Time | Observation |
+| --- | --- |
+| 00:19:09 | B unreachable. One second later the gateway reported B disconnected and not ready. It stayed Idle, with no Fault |
+| 00:20:16 | B connected again with the same boot ID and the gateway became ready without operator action |
+| 00:21:49 | A second, one-second loss of connection, which also cleared by itself |
+| 00:21:55 | Batch 37 started: 6 parts, 500/1,000 ms, N=4, K=-2, capacity 2 |
+| 00:22:03 | Batch complete: 4 PASS, 2 FAIL, all matching the rule (IDs 177–182) |
+
+Evidence for both cases and the benchmark is in `final/`: `j10-000357.jsonl`, `j10-final-status.json`, `j10-idle-001721.jsonl`, `j10-idle-final-status.json` and `b-online-000331.json`. The latest ledger copy is `ledger-after-j10-idle.sqlite3` (4,461 events, integrity check passed).
 
 ## Final state and remaining limits
 
 The 23 December run ended in Production Idle with both stations ready, no open work and no controlling operator. The final ledger backup passed its integrity check (3,549 events, SHA-256 `0cd559878b40076c44e0452aa18ab2c9bcff9e3b064c7d8d1f4ac9b8883eebfd`). The accepted campaign and inspection archives still match their recorded checksums.
 
-- **J10 is covered for an accepted job, not for an idle station.** See the follow-up tests below.
+- **J10 passed on 24 December** for both an accepted job and an idle station. See the follow-up tests above.
 - The capacity Fault and Stop (Batch 18) and the operator Wi-Fi loss (Batch 19) were shown from the separate laptop on the Windows hotspot. They were not repeated here.
 - A second-laptop screenshot of the stale screen during the Wi-Fi loss was not captured.

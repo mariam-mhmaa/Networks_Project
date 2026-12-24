@@ -52,7 +52,7 @@ The raw inspection comparison files (`inspection-output/`) were supplied on 24 D
 
 ## Known limits
 
-- **J10**, taking only B off Wi-Fi without restarting it, passed for a job in progress (Batch 36). The idle case was not run. This is the team's own extra test.
+- **J10**, taking only B off Wi-Fi without restarting it, passed for a job in progress (Batch 36) and for an idle station (before Batch 37).
 - The phone hotspot appears to allow three clients, so A, B and both laptops cannot all use it. A [follow-up run](system-integration-final-network.md#follow-up-tests-on-24-december-2026) tested all six profiles with both boards online.
 
 ## Test suites run for this audit
