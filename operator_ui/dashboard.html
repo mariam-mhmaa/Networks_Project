@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line control | MCT431</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<header>
+  <div id="plate" data-state="stale"><strong id="state">Not connected</strong><span id="stateNote">Waiting for the gateway</span></div>
+  <div class="batch"><strong id="batchName">No batch</strong><span id="elapsed"></span></div>
+  <ul id="links" aria-label="Connections"></ul>
+</header>
+<nav aria-label="Views" role="tablist">
+  <button role="tab" data-view="line">Production line</button><button role="tab" data-view="bench">Benchmark</button>
+  <button role="tab" data-view="device">ESP32 B</button><button role="tab" data-view="history">Batch history</button>
+  <span id="holder"></span>
+</nav>
+<section id="alarm" role="alert" hidden><div><strong id="alarmTitle"></strong><p id="alarmText"></p></div><div class="actions">
+  <button data-cmd="recover_a">Confirm restarted A</button><button data-cmd="recover_b">Confirm restarted B</button>
+  <button data-cmd="reconcile">Check saved results</button><button data-cmd="continue">Continue remaining parts</button>
+  <button data-cmd="stop">End batch</button><button data-cmd="close_orphans">Close old station runs</button></div></section>
+<p id="notice" role="status"></p>
+
+<main id="line" role="tabpanel">
+  <div class="work">
+    <section class="mimic" aria-label="Live production line">
+      <article id="a"><h2>ESP32 A <small>Production</small></h2><div class="bay"></div><div class="fill"><i></i></div><p class="count"></p><p class="what"></p><p class="via">USB serial</p></article>
+      <b class="pipe" id="pipe1"></b>
+      <article id="q"><h2>Inspection queue <small id="queueSize"></small></h2><div class="slots" id="slots"></div><p class="what" id="queueWhat"></p></article>
+      <b class="pipe" id="pipe2"></b>
+      <article id="b"><h2>ESP32 B <small>Inspection</small></h2><div class="bay"></div><div class="fill"><i></i></div><p class="count"></p><p class="what"></p><p class="via" id="viaB"></p></article>
+      <b class="pipe" id="pipe3"></b>
+      <article id="out"><h2>Results <small id="progress"></small></h2>
+        <h3>PASS <b id="passed">0</b></h3><div class="tray" id="passTray"></div>
+        <h3 class="bad">FAIL <b id="failed">0</b></h3><div class="tray" id="failTray"></div>
+        <h3 id="openHead" hidden>Not finished <b id="openCount">0</b></h3><div class="tray" id="openTray"></div></article>
+    </section>
+    <dl class="figures" id="figures"></dl>
+    <section><div class="head"><h2>Where each part spent its time</h2>
+      <ul class="key"><li><i class="make"></i>Producing</li><li><i class="wait"></i>Waiting</li><li><i class="check"></i>Inspecting</li></ul></div>
+      <div id="gantt" class="gantt"></div></section>
+  </div>
+  <aside>
+    <form id="setup"><h2>Batch settings</h2>
+      <label>Example settings<select id="preset"><option value="">Choose…</option><option value="250,100">Production is the bottleneck</option><option value="100,250">Inspection is the bottleneck</option><option value="800,1500">Slow, easy to follow</option></select></label>
+      <div class="two"><label>Parts<input id="batch_size" type="number" min="1" max="64" value="12" required></label><label>Queue places<input id="queue_capacity" type="number" min="1" max="64" value="3" required></label>
+      <label>Production, ms<input id="production_time_ms" type="number" min="1" max="600000" value="800" required></label><label>Inspection, ms<input id="inspection_time_ms" type="number" min="1" max="600000" value="1500" required></label>
+      <label>N<input id="N" type="number" min="1" max="2147483647" value="3" required></label><label>K<input id="K" type="number" min="-2147483648" max="2147483647" value="-1" required></label></div>
+      <p id="rule"></p>
+      <label>When the queue is full<select id="full_policy"><option value="block">Production waits</option><option value="fault">Raise a fault</option></select></label>
+      <button id="start" class="main">Start batch</button>
+      <button type="button" data-cmd="configure">Apply new settings</button>
+    </form>
+    <div class="run"><button data-cmd="pause">Pause</button><button data-cmd="resume">Resume</button><button data-cmd="stop">Stop</button></div>
+    <h2>Command log</h2><ol id="log"></ol>
+  </aside>
+</main>
+
+<main id="bench" role="tabpanel" hidden>
+  <div class="work">
+    <section><div class="head"><h2 id="runTitle">Latest run</h2><span id="runFiles"></span></div><div id="rtt" class="chart"></div><p class="hint" id="rttRead"></p>
+      <div class="scroll"><table id="runTable"></table></div></section>
+    <section><div class="head"><h2>216-run campaign, normal conditions</h2><div class="actions"><select id="metric" aria-label="Measurement"></select><select id="metricRate" aria-label="Message rate"><option>10</option><option>50</option></select></div></div>
+      <div id="campaign"></div><p class="hint">Saved results, mean of nine runs per protocol. Click a protocol to select it for the next run.</p></section>
+  </div>
+  <aside><form id="benchForm"><h2>New benchmark run</h2>
+    <p id="modeText"></p><div class="run"><button type="button" data-cmd="mode_benchmark">Enter Benchmark</button><button type="button" data-cmd="mode_production">Return to Production</button></div>
+    <label>Protocol<select id="profile"></select></label>
+    <div class="two"><label>Payload, bytes<select id="payload_size"><option>16</option><option>64</option><option>128</option></select></label><label>Messages/s<select id="rate"><option>10</option><option>50</option></select></label></div>
+    <label>Messages<input id="messages" type="number" min="1" max="500" value="100" required></label>
+    <label>Condition<select id="condition"><option value="normal">Normal</option><option value="controlled-fault">Controlled faults</option></select></label>
+    <button id="runBench" class="main">Run benchmark</button></form>
+    <h2>Runs in this session</h2><ol id="runs"></ol></aside>
+</main>
+
+<main id="device" role="tabpanel" hidden>
+  <p id="noDevice">These controls appear when ESP32 B runs the bonus firmware.</p>
+  <div class="work" id="deviceWork">
+    <section class="power"><div><h2>Power</h2><strong id="power"></strong><p id="powerWhy"></p>
+      <div class="actions"><button data-dev="sleep">Sleep now</button><button data-dev="stay_awake">Wake up</button><button data-dev="sensor_fail">Simulate sensor failure</button><button data-dev="sensor_repair">Repair sensor</button></div></div>
+      <div><h2>Wi-Fi signal <small id="rssi"></small></h2><div id="signal" class="chart"></div></div></section>
+    <section><h2>Firmware</h2><p><strong id="firmware"></strong> <span id="slot"></span></p>
+      <div class="actions"><label class="file">Choose firmware<input id="image" type="file" accept=".bin"></label><button id="install" class="main">Install over Wi-Fi</button><span id="imageName"></span></div>
+      <progress id="ota" max="100" value="0"></progress><p id="otaText"></p></section>
+    <section><h2>What someone listening on the network sees</h2><p id="cipher"></p><code id="sample"></code></section>
+  </div>
+  <aside id="deviceSide"><h2>ESP32 B events</h2><ol id="deviceLog"></ol></aside>
+</main>
+
+<main id="history" role="tabpanel" hidden>
+  <div class="work"><section id="report"><p class="hint">Choose a batch to see its parts, timing and messages.</p></section></div>
+  <aside><h2>Saved batches</h2><ol id="batches"></ol><div class="run"><button id="newer">Newer</button><button id="older">Older</button></div></aside>
+</main>
+
+<dialog id="part"><form method="dialog"><h2 id="partTitle"></h2><button aria-label="Close">Close</button></form><div id="partBody"></div></dialog>
+<dialog id="ask"><form method="dialog"><h2>Stop this batch?</h2><p>Work already started will finish. Waiting parts will not be inspected, and the batch is saved as incomplete.</p><div class="actions"><button value="yes" class="main">Stop batch</button><button value="no">Keep running</button></div></form></dialog>
+<div id="tip" hidden></div>
+<script src="protocol.js"></script><script src="transport.js"></script><script src="dashboard.js"></script>
+</body>
+</html>

@@ -134,8 +134,10 @@ class OperatorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((view["counts"]["passed"], view["counts"]["failed"]), (3, 1))
         self.assertTrue(view["simulation"])
         self.assertNotIn(service.core.b.batch_id, view["batch"]["display_id"])
-        asset = await client.get("/")
-        self.assertIn("The Toy", asset.text)
+        self.assertIn("Line control", (await client.get("/")).text)
+        for name in ("dashboard.js", "dashboard.css"):
+            self.assertEqual((await client.get("/" + name)).status_code, 200)
+        self.assertIn("The Toy", (await client.get("/workshop")).text)
         self.assertEqual((await client.get("/mock_gateway.py")).status_code, 404)
 
     async def test_start_publishes_coherent_previous_batch_until_both_settings_confirm(self):

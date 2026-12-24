@@ -493,6 +493,7 @@ class OperatorService:
             "mode_enabled": self.modes is not None,
             "benchmark": self.modes.last if self.modes else None,
             "gateway_id": self.gateway_id, "status_seq": self.sequence, "state": state, "fault": fault,
+            "clock": asyncio.get_running_loop().time(),
             "settings": self.applied, "batch": {"id": b.batch_id, "display_id": self.history.batch_label(b.batch_id), "target": b.target, "outcome": outcome, "elapsed_ms": elapsed},
             "counts": {"produced": raw["produced"], "inspected": len(b.results), "passed": b.accepted,
                        "failed": b.rejected, "unresolved": raw["unresolved"], "unstarted": b.target-len(core.production_ids),

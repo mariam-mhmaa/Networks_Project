@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from .service import AdmissionError
 
 ASSETS = Path(__file__).resolve().parents[2] / "operator_ui"
-PUBLIC_ASSETS = {"index.html", "app.js", "protocol.js", "transport.js", "cartoon.css", "toys.css", "toys.js", "motion.css", "motion.js", "integration.css", "station.css", "station.js"}
+PUBLIC_ASSETS = {"dashboard.html", "dashboard.css", "dashboard.js", "index.html", "app.js", "protocol.js", "transport.js", "cartoon.css", "toys.css", "toys.js", "motion.css", "motion.js", "integration.css"}
 
 
 def pairs(items):
@@ -161,6 +161,11 @@ def create_app(service, mqtt=None):
 
     @app.get("/")
     async def index():
+        return FileResponse(ASSETS / "dashboard.html", headers={"Cache-Control": "no-store"})
+
+    @app.get("/workshop")
+    async def workshop():
+        """The Milestone 1 screen, unchanged."""
         return FileResponse(ASSETS / "index.html", headers={"Cache-Control": "no-store"})
 
     @app.get("/{asset}")

@@ -54,9 +54,19 @@ itself used Wi-Fi only.
 
 ## 5. Dashboard
 
-The Toy Workshop screen has a new live panel: B's power state with controls,
-the link and its encrypted bytes, firmware version and update, a batch chart
-with values on hover, and a diary. Clicking a toy shows its times and rule.
+The gateway now opens a new dashboard, designed like an industrial control screen.
+The screen stays grey while the line is healthy. Yellow means paused, and red
+means a failed part, a fault or a lost device.
+
+- **Production line:** each part moves from A through the queue to B and its result.
+  A timeline shows how long every part was produced, waited and inspected, so the
+  slowest station is visible. Clicking a part shows its rule, IDs and acknowledgements.
+- **Benchmark:** starts a run, plots every reply against the 250 ms limit and
+  compares it with the 216-run campaign.
+- **ESP32 B:** sleep, sensor failure, Wi-Fi signal, encrypted bytes and the wireless update.
+- **Batch history:** the timeline and message record of any saved batch.
+
+The Milestone 1 screen is unchanged and is still served at `/workshop`.
 
 ## Files
 
@@ -65,7 +75,7 @@ with values on hover, and a diary. Clicking a toy shows its times and rule.
 | `stations/inspection/main/bonus.c` | Sleep, encryption, update and Wi-Fi retry on B |
 | `gateway/inspection/secure.py` | The same encryption in the gateway |
 | `gateway/operator/device.py` | B's status, commands and updates |
-| `operator_ui/station.js`, `station.css` | Dashboard panel |
+| `operator_ui/dashboard.html`, `dashboard.js`, `dashboard.css` | New dashboard |
 | `gateway/operator/tests/test_device.py` | Software tests |
 
 Start the gateway with `--inspection-protocol mqtt --inspection-port 1883
